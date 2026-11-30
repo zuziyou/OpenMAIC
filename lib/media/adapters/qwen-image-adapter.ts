@@ -24,6 +24,15 @@ import { requireModel } from '../require-model';
 const DEFAULT_MODEL = 'qwen-image-3.0';
 const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com';
 
+function qwenImageEndpoint(config: ImageGenerationConfig) {
+  const baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
+  const compatible = baseUrl.endsWith('/compatible-mode/v1');
+  const path = compatible
+    ? '/images/generations'
+    : '/api/v1/services/aigc/multimodal-generation/generation';
+  return { url: baseUrl + path, compatible };
+}
+
 /**
  * Map our width x height to DashScope size format "WxH".
  * Common sizes: 1024*1024, 1280*720, 1664*928, 1120*1440, etc.
@@ -41,22 +50,26 @@ function resolveDashScopeSize(options: ImageGenerationOptions): string {
 export async function testQwenImageConnectivity(
   config: ImageGenerationConfig,
 ): Promise<{ success: boolean; message: string }> {
-  const baseUrl = config.baseUrl || DEFAULT_BASE_URL;
+  const { url, compatible } = qwenImageEndpoint(config);
   return probeAuth({
     providerName: 'Qwen Image',
     request: () =>
-      mediaFetchFor(config)(`${baseUrl}/api/v1/services/aigc/multimodal-generation/generation`, {
+      mediaFetchFor(config)(url, {
         method: 'POST',
         redirect: 'manual',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${config.apiKey}`,
         },
-        body: JSON.stringify({
-          model: config.model || DEFAULT_MODEL,
-          input: { messages: [{ role: 'user', content: [{ text: '' }] }] },
-          parameters: { size: '1*1' },
-        }),
+        body: JSON.stringify(
+          compatible
+            ? { model: config.model || DEFAULT_MODEL, prompt: '', size: '1x1' }
+            : {
+                model: config.model || DEFAULT_MODEL,
+                input: { messages: [{ role: 'user', content: [{ text: '' }] }] },
+                parameters: { size: '1*1' },
+              },
+        ),
       }),
   });
 }
@@ -65,40 +78,49 @@ export async function generateWithQwenImage(
   config: ImageGenerationConfig,
   options: ImageGenerationOptions,
 ): Promise<ImageGenerationResult> {
-  const baseUrl = config.baseUrl || DEFAULT_BASE_URL;
+  const { url, compatible } = qwenImageEndpoint(config);
+  const model = requireModel(config.model, 'Qwen Image');
+  const size = resolveDashScopeSize(options);
+  const inlineImage = model === 'qwen-image-3.0' || model === 'qwen-image-3.0-pro';
 
-  const response = await mediaFetchFor(config)(
-    `${baseUrl}/api/v1/services/aigc/multimodal-generation/generation`,
-    {
-      method: 'POST',
-      redirect: 'manual',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: requireModel(config.model, 'Qwen Image'),
-        input: {
-          messages: [
-            {
-              role: 'user',
-              content: [
+  const response = await mediaFetchFor(config)(url, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    body: JSON.stringify(
+      compatible
+        ? {
+            model,
+            prompt: options.prompt,
+            size: size.replace('*', 'x'),
+            response_format: inlineImage ? 'b64_json' : 'url',
+          }
+        : {
+            model,
+            input: {
+              messages: [
                 {
-                  text: options.prompt,
+                  role: 'user',
+                  content: [
+                    {
+                      text: options.prompt,
+                    },
+                  ],
                 },
               ],
             },
-          ],
-        },
-        parameters: {
-          negative_prompt: options.negativePrompt || undefined,
-          prompt_extend: true,
-          watermark: false,
-          size: resolveDashScopeSize(options),
-        },
-      }),
-    },
-  );
+            parameters: {
+              negative_prompt: options.negativePrompt || undefined,
+              prompt_extend: true,
+              watermark: false,
+              size,
+            },
+          },
+    ),
+  });
 
   assertNotRedirected(response, 'Qwen Image');
 
@@ -108,6 +130,16 @@ export async function generateWithQwenImage(
   }
 
   const data = await response.json();
+  if (compatible) {
+    const image = data.data?.[0];
+    const value = inlineImage ? image?.b64_json : image?.url;
+    if (typeof value !== 'string' || !value) throw new Error('Qwen Image returned no image.');
+    return {
+      ...(inlineImage ? { base64: value } : { url: value }),
+      width: options.width || 1024,
+      height: options.height || 576,
+    };
+  }
 
   // DashScope multimodal generation response format:
   // { output: { choices: [{ message: { content: [{ image: "url" }] } }] } }

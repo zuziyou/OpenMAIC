@@ -214,7 +214,7 @@ interface MaterializedSample {
 }
 
 const DEFAULT_SAMPLE_LOCALE: Locale = 'en-US';
-const DEFAULT_SAMPLE_CTA = resolveVideoExportCta(undefined);
+const SAMPLE_CTA = resolveVideoExportCta('courses.example.com');
 
 function effectiveSampleOptions(sample: MaterializedSample) {
   const locale = sample.locale ?? DEFAULT_SAMPLE_LOCALE;
@@ -223,7 +223,7 @@ function effectiveSampleOptions(sample: MaterializedSample) {
     height: sample.height ?? 720,
     locale,
     labels: getVideoExportCoverLabels(locale),
-    cta: DEFAULT_SAMPLE_CTA,
+    cta: SAMPLE_CTA,
   };
 }
 
@@ -436,14 +436,14 @@ describe.skipIf(!OUT_DIR)('materialize a Hyperframes project for real-CLI E2E', 
     const mixedLabels = getVideoExportCoverLabels('en-US');
     const arabicLabels = getVideoExportCoverLabels('ar-SA');
 
-    expect(DEFAULT_SAMPLE_CTA).toEqual({ destination: 'open.maic.chat' });
+    expect(SAMPLE_CTA).toEqual({ destination: 'courses.example.com' });
     expect(quizHtml).toContain('data-visual-kind="quiz-question-list"');
     expect(quizHtml).not.toContain('SECRET_SAMPLE_ANALYSIS');
     for (const expected of [
       mixedLabels.quizCtaPrompt,
       mixedLabels.pblCtaPrompt,
       mixedLabels.ctaVisit,
-      DEFAULT_SAMPLE_CTA!.destination,
+      SAMPLE_CTA!.destination,
     ]) {
       expect(mixedHtml, `mixed production cover chrome: ${expected}`).toContain(expected);
     }
@@ -457,7 +457,7 @@ describe.skipIf(!OUT_DIR)('materialize a Hyperframes project for real-CLI E2E', 
       arabicLabels.tasks,
       arabicLabels.pblCtaPrompt,
       arabicLabels.ctaVisit,
-      DEFAULT_SAMPLE_CTA!.destination,
+      SAMPLE_CTA!.destination,
     ]) {
       expect(arabicHtml, `arabic production cover chrome: ${expected}`).toContain(expected);
     }

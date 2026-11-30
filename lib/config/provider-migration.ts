@@ -1,5 +1,6 @@
-export const PROVIDER_MIGRATION_URL =
-  'https://github.com/THU-MAIC/OpenMAIC/blob/main/packages/docs/content/docs/configuration.mdx#migrating-from-the-legacy-configuration';
+import { PROJECT_GITHUB_URL } from '@/lib/workbench/shell-links';
+
+export const PROVIDER_MIGRATION_URL = `${PROJECT_GITHUB_URL}/blob/main/packages/docs/content/docs/configuration.mdx#migrating-from-the-legacy-configuration`;
 
 export const PROVIDER_MIGRATION_NOTICE = 'Deprecated provider settings detected:';
 export const LEGACY_BEARER_TOKEN_ENV = 'AWS_BEARER_TOKEN_BEDROCK';

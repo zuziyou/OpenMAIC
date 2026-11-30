@@ -132,7 +132,7 @@ export function createDirectorCompactionRuntime(opts: {
       models: [model],
       // The injected OpenMAIC connector already owns request-scoped model
       // credentials. Pi needs no second key store or environment lookup.
-      auth: { apiKey: { name: 'OpenMAIC connector', resolve: async () => ({ auth: {} }) } },
+      auth: { apiKey: { name: '芯智觉醒连接器', resolve: async () => ({ auth: {} }) } },
       api: { stream: bridge, streamSimple: bridge },
     }),
   );

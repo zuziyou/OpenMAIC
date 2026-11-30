@@ -103,7 +103,7 @@ export function teachingProductContext(input: {
   );
   return {
     role: { current: role, responsibilities },
-    host: 'A project scene within an OpenMAIC course; other scenes and the learner screen are unobserved.',
+    host: 'A project scene within a 芯智觉醒 course; other scenes and the learner screen are unobserved.',
     layout: {
       projectFiles: 'IDE file tree, collapsible at its header; reopen from editor tabs.',
       editor:

@@ -3,7 +3,7 @@ title: شرح الإعدادات
 description: النماذج والمزودون (openmaic.yml وإعدادات النماذج)، والتحكم في الوصول، ومفاتيح الميزات، وخيارات الخادم الأخرى.
 ---
 
-لدى OpenMAIC ثلاثة مصادر للإعدادات، ولكل منها مهمة واحدة:
+لدى 芯智觉醒 ثلاثة مصادر للإعدادات، ولكل منها مهمة واحدة:
 
 | المصدر | من يكتبه | ما يحتويه | متى يسري |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ description: النماذج والمزودون (openmaic.yml وإعدادات ا
 | إعدادات النماذج في تطبيق الويب | مستخدمو مساحة العمل | مزودوهم الخاصون، وتعيينات كل خانة لا يقفلها `openmaic.yml`، وتُحفظ في قاعدة البيانات | فورًا |
 | متغيرات البيئة (`.env.local`، أو Secret الحاوية) | المشغّل | الأسرار التي يشير إليها `openmaic.yml`، وكل خيارات الخادم الأخرى | عند بدء التشغيل |
 
-`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/THU-MAIC/OpenMAIC/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/THU-MAIC/OpenMAIC/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
+`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/zuziyou/seai-learning-companion/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/zuziyou/seai-learning-companion/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
 
 بدءًا من الإصدار 1.6.0، اضبط المزوّدين والخانات من إعدادات النماذج أو في `openmaic.yml`. [الانتقال من الإعدادات القديمة](#الانتقال-من-الإعدادات-القديمة)
 
@@ -697,7 +697,7 @@ slots:
   image: comfyui
 ```
 
-ضع ملفات JSON لسير العمل المصدّرة بصيغة API في مجلد `public/` الخاص بـ OpenMAIC. يجب أن تطابق أسماء الملفات `comfyui-*.json` أو تحتوي على `workflow`؛ يكتشف OpenMAIC هذه الملفات تلقائيًا ويعرضها كسير عمل. مع Docker، أضف سير العمل قبل بناء الصورة أو اربط ملف سير عمل منفردًا في `/app/public/` داخل الحاوية. بما أن المزود مُعلن من النشر، فلا يحتاج خادم ComfyUI على المضيف أو على شبكة خاصة إلى `ALLOW_LOCAL_NETWORKS`.
+ضع ملفات JSON لسير العمل المصدّرة بصيغة API في مجلد `public/` الخاص بـ OpenMAIC. يجب أن تطابق أسماء الملفات `comfyui-*.json` أو تحتوي على `workflow`؛ يكتشف 芯智觉醒 هذه الملفات تلقائيًا ويعرضها كسير عمل. مع Docker، أضف سير العمل قبل بناء الصورة أو اربط ملف سير عمل منفردًا في `/app/public/` داخل الحاوية. بما أن المزود مُعلن من النشر، فلا يحتاج خادم ComfyUI على المضيف أو على شبكة خاصة إلى `ALLOW_LOCAL_NETWORKS`.
 
 ### موفرو توليد الفيديو
 
@@ -737,7 +737,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` مدمج في OpenMAIC ويستخدم لتحليل PDF الأساسي. لتحليل مستندات Office، الصور، أو المواد التي تحتاج إلى OCR، جداول، معادلات أو تحليل تخطيط، يجب اختيار موفر MinerU أو AliDocMind أو DeepSeek OCR المتوافق.
+`unpdf` مدمج في 芯智觉醒 ويستخدم لتحليل PDF الأساسي. لتحليل مستندات Office، الصور، أو المواد التي تحتاج إلى OCR، جداول، معادلات أو تحليل تخطيط، يجب اختيار موفر MinerU أو AliDocMind أو DeepSeek OCR المتوافق.
 
 يدعم DeepSeek OCR (`deepseek-ocr`) ملفات PDF وDOC وDOCX وPPT وPPTX وPNG وJPEG وWebP وGIF وBMP، حتى 100 MiB و1,000 صفحة لكل ملف؛ وتحدّ الخدمة الطلب الواحد بـ 180 ثانية. المخرجات بصيغة Markdown تتضمن العناوين وجداول HTML ومعادلات LaTeX. تُقتطع الأشكال من ملفات PDF والصور؛ أما ملفات Word وPowerPoint فيُستخرج منها النص فقط.
 

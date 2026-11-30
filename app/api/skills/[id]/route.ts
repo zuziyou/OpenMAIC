@@ -1,4 +1,4 @@
-/** Download the OpenMAIC skill, a builtin agent skill, or one owner skill as zip. */
+/** Download the product skill, a built-in agent skill, or an owner's skill as a ZIP. */
 import type { NextRequest } from 'next/server';
 
 import { isAgentRuntimeConfigured } from '@/lib/config/feature-flags';
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   if (id === 'openmaic') {
     const zip = await buildOpenClawSkillZip();
-    return zip ? zipResponse(id, zip) : new Response('Not found', { status: 404 });
+    return zip ? zipResponse('xinzhi', zip) : new Response('Not found', { status: 404 });
   }
   const builtin = await buildBuiltinSkillZip(id);
   if (builtin) return zipResponse(id, builtin);

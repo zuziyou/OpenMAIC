@@ -3,7 +3,7 @@ title: 設定
 description: モデルとプロバイダー（openmaic.yml とモデル設定）、アクセス制御、機能フラグ、その他のサーバーオプション。
 ---
 
-OpenMAIC には 3 つの設定ソースがあり、それぞれが 1 つの役割だけを担います。
+芯智觉醒 には 3 つの設定ソースがあり、それぞれが 1 つの役割だけを担います。
 
 | ソース | 書く人 | 内容 | 反映タイミング |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ OpenMAIC には 3 つの設定ソースがあり、それぞれが 1 つの役�
 | Web アプリのモデル設定 | ワークスペースのユーザー | ユーザー自身のプロバイダーと、`openmaic.yml` がロックしていないスロットの割り当て。データベースに保存 | 即時 |
 | 環境変数（`.env.local`、コンテナの Secret） | 運用者 | `openmaic.yml` が参照するシークレットと、その他すべてのサーバーオプション | 起動時 |
 
-`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/THU-MAIC/OpenMAIC/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/THU-MAIC/OpenMAIC/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
+`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/zuziyou/seai-learning-companion/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/zuziyou/seai-learning-companion/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
 
 1.6.0 以降はモデル設定または `openmaic.yml` でプロバイダーとスロットを設定してください。 [旧設定からの移行](#旧設定からの移行)
 
@@ -697,7 +697,7 @@ slots:
   image: comfyui
 ```
 
-API 形式でエクスポートしたワークフロー JSON を OpenMAIC の `public/` ディレクトリに置きます。ファイル名は `comfyui-*.json` に一致するか `workflow` を含む必要があり、OpenMAIC はこれらを自動的に検出してワークフローとして提供します。Docker では、イメージをビルドする前にワークフローを追加するか、個々のワークフローファイルをコンテナ内の `/app/public/` にマウントしてください。プロバイダーはデプロイで宣言されているため、ホストやプライベートネットワーク上の ComfyUI に `ALLOW_LOCAL_NETWORKS` は不要です。
+API 形式でエクスポートしたワークフロー JSON を 芯智觉醒 の `public/` ディレクトリに置きます。ファイル名は `comfyui-*.json` に一致するか `workflow` を含む必要があり、芯智觉醒 はこれらを自動的に検出してワークフローとして提供します。Docker では、イメージをビルドする前にワークフローを追加するか、個々のワークフローファイルをコンテナ内の `/app/public/` にマウントしてください。プロバイダーはデプロイで宣言されているため、ホストやプライベートネットワーク上の ComfyUI に `ALLOW_LOCAL_NETWORKS` は不要です。
 
 ### 動画生成プロバイダー
 
@@ -737,7 +737,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` は OpenMAIC に組み込み済みで、基本的な PDF 解析に使えます。Office 文書、画像、OCR、表、数式、レイアウト解析が必要な教材は MinerU、AliDocMind または DeepSeek OCR の互換 provider を選択してください。
+`unpdf` は 芯智觉醒 に組み込み済みで、基本的な PDF 解析に使えます。Office 文書、画像、OCR、表、数式、レイアウト解析が必要な教材は MinerU、AliDocMind または DeepSeek OCR の互換 provider を選択してください。
 
 DeepSeek OCR（`deepseek-ocr`）は PDF、DOC、DOCX、PPT、PPTX、PNG、JPEG、WebP、GIF、BMP に対応し、1 ファイルあたり最大 100 MiB・1,000 ページです。サービス側で 1 リクエストは 180 秒に制限されます。出力は見出し、HTML の表、LaTeX の数式を含む Markdown です。図は PDF と画像から切り出され、Word と PowerPoint ファイルはテキストのみを抽出します。
 

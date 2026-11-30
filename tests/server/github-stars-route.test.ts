@@ -39,7 +39,7 @@ describe('GET /api/github-stars', () => {
     expect(await starsFrom(GET)).toBe(12400);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://api.github.com/repos/THU-MAIC/OpenMAIC');
+    expect(url).toBe('https://api.github.com/repos/zuziyou/seai-learning-companion');
     expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
 
     now += GITHUB_STARS_TTL_MS - 1;

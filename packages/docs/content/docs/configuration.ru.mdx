@@ -3,7 +3,7 @@ title: Конфигурация
 description: Модели и провайдеры (openmaic.yml и настройки моделей), контроль доступа, feature flags и другие серверные опции.
 ---
 
-У OpenMAIC три источника конфигурации, и у каждого одна задача:
+У 芯智觉醒 три источника конфигурации, и у каждого одна задача:
 
 | Источник | Кто пишет | Что содержит | Когда применяется |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ description: Модели и провайдеры (openmaic.yml и настро�
 | Настройки моделей в веб-приложении | Пользователи рабочего пространства | Их собственные провайдеры и назначения для всех слотов, которые `openmaic.yml` не закрепляет; хранятся в базе данных | Сразу |
 | Переменные окружения (`.env.local`, секрет контейнера) | Администратор | Секреты, на которые ссылается `openmaic.yml`, и все остальные серверные опции | При запуске |
 
-`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/THU-MAIC/OpenMAIC/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/THU-MAIC/OpenMAIC/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
+`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/zuziyou/seai-learning-companion/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/zuziyou/seai-learning-companion/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
 
 С версии 1.6.0 настройте провайдеров и слоты в настройках моделей или в `openmaic.yml`. [Миграция со старой конфигурации](#миграция-со-старой-конфигурации)
 
@@ -697,7 +697,7 @@ slots:
   image: comfyui
 ```
 
-Поместите JSON рабочего процесса, экспортированный в формате API, в каталог `public/` OpenMAIC. Имена файлов должны соответствовать `comfyui-*.json` или содержать `workflow`; OpenMAIC автоматически находит эти файлы и предлагает их как рабочие процессы. В Docker добавьте рабочий процесс до сборки образа или смонтируйте отдельный файл в `/app/public/` контейнера. Поскольку провайдер объявлен развёртыванием, серверу ComfyUI на хосте или в частной сети не нужен `ALLOW_LOCAL_NETWORKS`.
+Поместите JSON рабочего процесса, экспортированный в формате API, в каталог `public/` OpenMAIC. Имена файлов должны соответствовать `comfyui-*.json` или содержать `workflow`; 芯智觉醒 автоматически находит эти файлы и предлагает их как рабочие процессы. В Docker добавьте рабочий процесс до сборки образа или смонтируйте отдельный файл в `/app/public/` контейнера. Поскольку провайдер объявлен развёртыванием, серверу ComfyUI на хосте или в частной сети не нужен `ALLOW_LOCAL_NETWORKS`.
 
 ### Провайдеры генерации видео
 
@@ -737,7 +737,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` встроен в OpenMAIC и подходит для базового разбора PDF. Для Office-документов, изображений и материалов с OCR, таблицами, формулами или сложной версткой рекомендуется MinerU, AliDocMind или DeepSeek OCR.
+`unpdf` встроен в 芯智觉醒 и подходит для базового разбора PDF. Для Office-документов, изображений и материалов с OCR, таблицами, формулами или сложной версткой рекомендуется MinerU, AliDocMind или DeepSeek OCR.
 
 DeepSeek OCR (`deepseek-ocr`) поддерживает PDF, DOC, DOCX, PPT, PPTX, PNG, JPEG, WebP, GIF и BMP, до 100 MiB и 1000 страниц на файл; сервис ограничивает запрос 180 секундами. Результат — Markdown с заголовками, HTML-таблицами и формулами LaTeX. Иллюстрации вырезаются из PDF и изображений; из файлов Word и PowerPoint извлекается только текст.
 
