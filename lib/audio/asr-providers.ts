@@ -489,6 +489,8 @@ async function transcribeQwenASR(
   audioBuffer: Buffer | Blob,
 ): Promise<ASRTranscriptionResult> {
   const baseUrl = config.baseUrl || ASR_PROVIDERS['qwen-asr'].defaultBaseUrl;
+  const model = config.modelId || ASR_PROVIDERS['qwen-asr'].defaultModelId;
+  const usesAudioApi = model === 'qwen-audio-3.1-asr-flash';
 
   // Convert audio to base64
   let base64Audio: string;
@@ -501,32 +503,37 @@ async function transcribeQwenASR(
     throw new Error('Invalid audio buffer type');
   }
 
-  // Build request body
+  const language = config.language && config.language !== 'auto' ? config.language : undefined;
+  const mime = audioBuffer instanceof Blob ? audioBuffer.type.split(';', 1)[0] : '';
+  const mp3 = mime === 'audio/mpeg' || mime === 'audio/mp3';
+  const wavData = `data:audio/wav;base64,${base64Audio}`;
+  const audioData = mp3 ? `data:audio/mpeg;base64,${base64Audio}` : wavData;
+
   const requestBody: Record<string, unknown> = {
-    model: config.modelId || ASR_PROVIDERS['qwen-asr'].defaultModelId,
+    model,
     input: {
       messages: [
         {
           role: 'user',
           content: [
-            {
-              audio: `data:audio/wav;base64,${base64Audio}`,
-            },
+            usesAudioApi
+              ? { type: 'input_audio', input_audio: { data: audioData } }
+              : { audio: wavData },
           ],
         },
       ],
     },
+    ...(usesAudioApi
+      ? {
+          parameters: {
+            format: mp3 ? 'mp3' : 'wav',
+            ...(language ? { language_hints: [language] } : {}),
+          },
+        }
+      : language
+        ? { parameters: { asr_options: { language } } }
+        : {}),
   };
-
-  // Add language parameter in asr_options if specified (optional - improves accuracy for known languages)
-  // If language is uncertain or mixed, don't specify (auto-detect)
-  if (config.language && config.language !== 'auto') {
-    requestBody.parameters = {
-      asr_options: {
-        language: config.language,
-      },
-    };
-  }
 
   const response = await audioProviderFetch(
     `${baseUrl}/services/aigc/multimodal-generation/generation`,
@@ -535,7 +542,7 @@ async function transcribeQwenASR(
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json; charset=utf-8',
-        'X-DashScope-Audio-Format': 'wav',
+        ...(!usesAudioApi ? { 'X-DashScope-Audio-Format': 'wav' } : {}),
       },
       body: JSON.stringify(requestBody),
     },
@@ -545,13 +552,22 @@ async function transcribeQwenASR(
   if (!response.ok) {
     const errorText = await response.text().catch(() => response.statusText);
     // "The audio is empty" — treat as no speech detected
-    if (errorText.includes('audio is empty') || errorText.includes('InvalidParameter')) {
+    if (
+      errorText.includes('audio is empty') ||
+      (!usesAudioApi && errorText.includes('InvalidParameter'))
+    ) {
       return { text: '' };
     }
     throw new Error(`Qwen ASR API error: ${errorText}`);
   }
 
   const data = await response.json();
+  if (usesAudioApi) {
+    const output = data.output;
+    const text = output?.text ?? output?.sentence?.text ?? output?.output?.sentence?.text;
+    if (typeof text !== 'string') throw new Error('Qwen Audio ASR returned no transcript.');
+    return { text };
+  }
 
   // Check for transcription result in response
   // Qwen3 ASR returns OpenAI-compatible format:

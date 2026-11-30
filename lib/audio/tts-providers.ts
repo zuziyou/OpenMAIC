@@ -122,6 +122,7 @@ import {
 import { ProviderQuotaExhaustedError } from '@/lib/server/provider-quota';
 import { appAttributionHeaders } from '@/lib/config/app-attribution';
 import { pcmS16leMonoToWav } from './pcm-wav';
+import { SseParser } from '@/lib/utils/fetch-event-source';
 import { minimaxEndpoint, minimaxStatusCode } from './minimax';
 import {
   DEEPSEEK_TOOLS_DEFAULT_BASE_URL,
@@ -1008,39 +1009,47 @@ async function generateQwenTTS(
     }
   }
 
-  // Calculate speed: Qwen3 uses rate parameter from -500 to 500
-  // speed 1.0 = rate 0, speed 2.0 = rate 500, speed 0.5 = rate -250
-  const rate = Math.round(((config.speed || 1.0) - 1.0) * 500);
-
   const modelId = resolveTTSModelForVoice('qwen-tts', config.voice, config.modelId, config.voices);
-  const response = await ttsFetch(
-    config,
-    `${baseUrl}/services/aigc/multimodal-generation/generation`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        'Content-Type': 'application/json; charset=utf-8',
-      },
-      body: JSON.stringify({
-        model: modelId || 'qwen3-tts-flash',
-        input: {
-          text,
-          voice: config.voice,
-          language_type: 'Chinese', // Default to Chinese, can be made configurable
-        },
-        parameters: {
-          rate, // Speech rate from -500 to 500
-        },
-      }),
-      signal,
+  const usesAudioApi = modelId === 'qwen-audio-3.1-tts-flash';
+  const speed = config.speed || 1.0;
+  const sampleRate = 24000;
+  const path = usesAudioApi
+    ? '/services/audio/tts/SpeechSynthesizer'
+    : '/services/aigc/multimodal-generation/generation';
+  const response = await ttsFetch(config, `${baseUrl}${path}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      'Content-Type': 'application/json; charset=utf-8',
+      ...(usesAudioApi ? { 'X-DashScope-SSE': 'enable' } : {}),
     },
-  );
+    body: JSON.stringify({
+      model: modelId || 'qwen3-tts-flash',
+      input: usesAudioApi
+        ? {
+            text,
+            voice: config.voice,
+            format: 'pcm',
+            sample_rate: sampleRate,
+            rate: Math.min(2, Math.max(0.5, speed)),
+          }
+        : { text, voice: config.voice, language_type: 'Chinese' },
+      ...(!usesAudioApi ? { parameters: { rate: Math.round((speed - 1) * 500) } } : {}),
+    }),
+    signal,
+  });
 
   if (!response.ok) {
     throwIfTtsRateLimited('Qwen', response.status, response.headers?.get('retry-after'));
     const errorText = await response.text().catch(() => response.statusText);
     throw new QwenTTSError(`Qwen TTS request failed: ${errorText}`, response.status);
+  }
+
+  if (usesAudioApi) {
+    return {
+      audio: pcmS16leMonoToWav(await readQwenAudioStream(response), sampleRate),
+      format: 'wav',
+    };
   }
 
   const data = await response.json();
@@ -1077,6 +1086,48 @@ async function generateQwenTTS(
     audio: downloaded.bytes,
     format: 'wav', // Qwen3 TTS returns WAV format
   };
+}
+
+async function readQwenAudioStream(response: Response): Promise<Buffer> {
+  const reader = response.body?.getReader();
+  if (!reader || !response.headers.get('content-type')?.includes('text/event-stream')) {
+    await reader?.cancel().catch(() => {});
+    throw new QwenTTSError('Qwen Audio TTS returned an unexpected response.');
+  }
+  const decoder = new TextDecoder();
+  const chunks: Buffer[] = [];
+  let finished = false;
+  let received = 0;
+  const parser = new SseParser(
+    ({ data }) => {
+      if (data === '[DONE]') return;
+      const event = JSON.parse(data);
+      if (event.code) throw new QwenTTSError('Qwen Audio TTS returned a synthesis error.');
+      const audio = event.output?.audio?.data;
+      if (typeof audio === 'string' && audio) chunks.push(Buffer.from(audio, 'base64'));
+      if (event.output?.finish_reason === 'stop') finished = true;
+    },
+    () => {},
+  );
+  try {
+    while (!finished) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (received > 32 * 1024 * 1024) {
+        throw new QwenTTSError('Qwen Audio TTS response exceeded 32 MiB.');
+      }
+      parser.feed(decoder.decode(value, { stream: true }));
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  const bytes = Buffer.concat(chunks);
+  if (!finished || bytes.length === 0 || bytes.length % 2 !== 0) {
+    throw new QwenTTSError('Qwen Audio TTS returned incomplete audio.');
+  }
+  return bytes;
 }
 
 /**

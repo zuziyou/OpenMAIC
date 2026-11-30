@@ -236,7 +236,7 @@ describe('the host extension slots', () => {
     );
   });
 
-  it('carries everything the classic corner controls did', async () => {
+  it('shows the account controls without a documentation link', async () => {
     await renderRail();
     const menu = await openAccountMenu();
     for (const id of [
@@ -246,11 +246,11 @@ describe('the host extension slots', () => {
       'workspace-account-theme-dark',
       'workspace-account-theme-system',
       'workspace-account-about',
-      'workspace-account-docs',
       'workspace-account-github',
     ]) {
       expect(menu.querySelector(`[data-testid="${id}"]`), id).not.toBeNull();
     }
+    expect(menu.querySelector('[data-testid="workspace-account-docs"]')).toBeNull();
   });
 
   const setInput = async (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {

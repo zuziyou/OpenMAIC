@@ -15,9 +15,15 @@ import { AgentRegistryInit } from '@/components/agent-registry-init';
 import { ModelSettingsInit } from '@/components/model-settings-init';
 import { StorageHealthNotice } from '@/components/storage-health-notice';
 import { AccessCodeGuard } from '@/components/access-code-guard';
-import { WorkbenchShellExtensionsProvider } from '@/lib/workbench/shell-extensions';
+import { XinzhiWorkbenchProvider } from '@/components/xinzhi-workbench-provider';
 import { loadLocaleResource } from '@/lib/i18n/load-resource';
 import { LOCALE_COOKIE, resolveRequestLocale } from '@/lib/i18n/resolve-locale';
+import { DEFAULT_BRAND } from '@/lib/brand/brand-config';
+import {
+  METAX_SESSION_COOKIE,
+  metaxAuthOrigin,
+  readMetaxAccount,
+} from '@/lib/server/identity/host/metax-session';
 
 // The UI font is loaded from @fontsource's stylesheet rather than next/font,
 // because only the stylesheet carries the per-subset `unicode-range`
@@ -54,9 +60,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'OpenMAIC',
-  description:
-    'The open-source AI interactive classroom. Upload a PDF to instantly generate an immersive, multi-agent learning experience.',
+  title: `${DEFAULT_BRAND.productName} · AI 学习陪伴`,
+  description: '从课程观看到动手实践，用真实记录接起每一步学习。',
 };
 
 export default async function RootLayout({
@@ -73,6 +78,13 @@ export default async function RootLayout({
   });
   const resources = await loadLocaleResource(locale);
   const { initialMobileLayout } = identifyRequestDevice(headerStore.get('user-agent'));
+  const metaxOrigin = metaxAuthOrigin();
+  const account = metaxOrigin
+    ? await readMetaxAccount(metaxOrigin, cookieStore.get(METAX_SESSION_COOKIE)?.value).catch(
+        () => null,
+      )
+    : null;
+  const needsAppServices = !metaxOrigin || !!account;
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -86,20 +98,16 @@ export default async function RootLayout({
         <AdaptiveProvider initialMobileLayout={initialMobileLayout}>
           <ThemeProvider>
             <I18nProvider initialLocale={locale} initialResources={resources}>
-              <ModelSettingsInit />
-              <AgentRegistryInit />
-              {/* The workspace shell's host extension slots, empty upstream. A
-                  deployment that adds rail entries, account menu items or an
-                  account summary provides them here (see
-                  `lib/workbench/shell-extensions.tsx`). */}
-              <WorkbenchShellExtensionsProvider>
+              {needsAppServices && <ModelSettingsInit />}
+              {needsAppServices && <AgentRegistryInit />}
+              <XinzhiWorkbenchProvider username={account?.username}>
                 <AccessCodeGuard>{children}</AccessCodeGuard>
-              </WorkbenchShellExtensionsProvider>
+              </XinzhiWorkbenchProvider>
               <Toaster position="top-center" />
               {/* After the Toaster: this one raises a toast on mount when
                 persistence is already broken, and a toast raised before its
                 host exists has nowhere to go. */}
-              <StorageHealthNotice />
+              {needsAppServices && <StorageHealthNotice />}
             </I18nProvider>
           </ThemeProvider>
         </AdaptiveProvider>

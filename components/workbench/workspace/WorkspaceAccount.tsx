@@ -5,8 +5,8 @@
  *
  * The workspace has no top bar, so everything the classic home keeps in its
  * floating corner controls lives here: the interface language, the theme, the
- * model and provider settings, and the ways out to the project (about, docs,
- * GitHub). A deployment with accounts adds who is signed in, a sign-in entry,
+ * model and provider settings, and the project’s About and GitHub entries.
+ * A deployment with accounts adds who is signed in, a sign-in entry,
  * its own menu entries and a summary line through the shell extensions
  * (`lib/workbench/shell-extensions.tsx`); without them the block shows the
  * local learner profile, which is the identity a single-owner deployment has.
@@ -18,7 +18,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  BookText,
   Check,
   ChevronDown,
   ChevronsUpDown,
@@ -46,8 +45,7 @@ import {
   useWorkbenchShellExtensions,
   type WorkbenchShellMenuItem,
 } from '@/lib/workbench/shell-extensions';
-import { OPENMAIC_GITHUB_URL } from '@/lib/workbench/shell-links';
-import { docsHref } from '@/lib/docs-link';
+import { PROJECT_GITHUB_URL } from '@/lib/workbench/shell-links';
 import { cn } from '@/lib/utils/cn';
 import {
   DropdownMenu,
@@ -530,19 +528,7 @@ function AccountMenu({
           </DropdownMenuItem>
           <DropdownMenuItem {...HOLD_FOCUS} asChild className="ws-menu-item">
             <a
-              href={docsHref(locale)}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="workspace-account-docs"
-            >
-              <BookText className="size-4" aria-hidden="true" />
-              <span className="flex-1">{t('workspace.account.docs')}</span>
-              <SquareArrowOutUpRight className="size-3 opacity-50" aria-hidden="true" />
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuItem {...HOLD_FOCUS} asChild className="ws-menu-item">
-            <a
-              href={OPENMAIC_GITHUB_URL}
+              href={PROJECT_GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="workspace-account-github"
@@ -660,7 +646,7 @@ function AboutDialog({
             {t('workspace.account.aboutBody')}
           </DialogDescription>
           <a
-            href={OPENMAIC_GITHUB_URL}
+            href={PROJECT_GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground/80 hover:bg-muted"

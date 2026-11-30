@@ -439,7 +439,7 @@ describe('authoritative product guidance', () => {
       const input = fixture(index);
       const prompt = renderTeachingPrompt(input).systemPrompt;
       const live = JSON.parse(teachingLiveContext(input));
-      expect(prompt.match(/A project scene within an OpenMAIC course/g)).toHaveLength(1);
+      expect(prompt.match(/A project scene within a 芯智觉醒 course/g)).toHaveLength(1);
       expect(prompt).not.toContain('"afterAssistantReply"');
       expect(live.productContext).toEqual({ current: teachingProductContext(input).current });
       expect(teachingLiveSuffix(teachingLiveContext(input))).toContain(

@@ -14,12 +14,12 @@ This reference takes priority over the `accessCode` auto-shortcut in Phase 0: if
 
 ## Development Environment (Same As Local Deployment)
 
-二开的开发环境本质上就是 OpenMAIC **本地部署环境**——同一套工具链、同一个仓库、同一次 `pnpm install`、同一套 provider key 和启动方式。所以**环境搭建不要在这里另搞一套**：走标准本地部署流程拿到一个能跑的实例，二开只在其上加几个增量。
+二开沿用芯智觉醒的本地部署环境。按标准启动流程使用现有工具链、仓库、依赖和服务配置。
 
 **在哪里拿代码（按需选，不强制 fork）：**
 
-- **自用 / 不需要远程**：直接 `git clone` 上游 `THU-MAIC/OpenMAIC`，本地改、本地跑。最简单——不 fork、不管 CI。你对上游无写权限，不可能误推；建议本地 `git commit` 到一条分支做版本回滚。
-- **需要远程**（备份 / 多机同步 / 协作 / 从 GitHub 部署 / 回馈上游）：fork → clone 你的 fork → 推到 fork。fork 的唯一意义是"拥有一个能 push 的远程"。
+- **本地开发**：复用已经确认的本地检出，或者按 [clone.md](clone.md) 检出芯智觉醒项目。
+- **远程备份、协作或部署**：核对有权限的项目远程后，再按团队流程提交。
 
 **安装与启动** → 复用现有本地部署 reference，不要重写流程：[clone.md](clone.md)（clone + `pnpm install`，后者会在 postinstall 构建全部 `@openmaic/*` 包并同步 vendor 包）、[startup-modes.md](startup-modes.md)（启动方式）、[provider-keys.md](provider-keys.md)（provider key）。
 

@@ -1,0 +1,44 @@
+providers:
+  xinzhi-qwen:
+    preset: qwen
+    baseUrl: https://maas.qianwenaiapi.com/compatible-mode/v1
+    apiKey: ${XINZHI_MODEL_API_KEY}
+    models: [qwen3.8-flash]
+  xinzhi-asr:
+    preset: qwen-asr
+    baseUrl: https://maas.qianwenaiapi.com/api/v1
+    apiKey: ${XINZHI_MODEL_API_KEY}
+    models: [qwen-audio-3.1-asr-flash]
+  xinzhi-tts:
+    preset: qwen-tts
+    baseUrl: https://maas.qianwenaiapi.com/api/v1
+    apiKey: ${XINZHI_MODEL_API_KEY}
+    models: [qwen-audio-3.1-tts-flash]
+    options:
+      defaultVoice: longanhuan_v3.1
+    voices:
+      - id: longanhuan_v3.1
+        name: 龙安欢
+        language: zh-CN
+        gender: female
+      - id: xunanchuan_v3.1
+        name: 许南川
+        language: zh-CN
+        gender: male
+  xinzhi-image:
+    preset: qwen-image
+    baseUrl: https://maas.qianwenaiapi.com/compatible-mode/v1
+    apiKey: ${XINZHI_MODEL_API_KEY}
+    models: [qwen-image-3.0]
+
+slots:
+  llm: xinzhi-qwen:qwen3.8-flash
+  agent:
+    model: xinzhi-qwen:qwen3.8-flash
+    api: openai-completions
+  asr: xinzhi-asr:qwen-audio-3.1-asr-flash
+  tts: xinzhi-tts:qwen-audio-3.1-tts-flash
+  image: xinzhi-image:qwen-image-3.0
+
+lock: [llm, asr, tts, image]
+allowUserKeys: false

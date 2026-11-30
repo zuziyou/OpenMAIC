@@ -1,11 +1,11 @@
 ---
 name: openmaic
-description: OpenMAIC assistant for setting up, generating, and extending OpenMAIC. Use when the user wants to use OpenMAIC, generate a multi-agent interactive classroom, or build on / extend / customize OpenMAIC and its @openmaic/* SDK (secondary development, 二开) — covers Live Demo or local setup, startup modes, provider keys, classroom generation, and secondary development (forking, providers/storage/themes, routes, or the renderer/editor).
+description: 芯智觉醒 assistant for setup, classroom generation, and extension. Covers a compatible hosted service or local setup, provider keys, and work with the compatible @openmaic/* SDK.
 user-invocable: true
 metadata: { "openclaw": { "emoji": "🏫" } }
 ---
 
-# OpenMAIC Skill
+# 芯智觉醒 Skill
 
 Use this as a guided, confirmation-heavy SOP. Do not compress the whole setup into one reply and do not perform state-changing actions without explicit user confirmation.
 
@@ -14,8 +14,8 @@ Use this as a guided, confirmation-heavy SOP. Do not compress the whole setup in
 - Move one phase at a time.
 - Before any state-changing action, ask for confirmation.
 - If local state already exists, show what you found and ask whether to keep it.
-- Do not assume the OpenClaw agent's own model or API key will be reused by OpenMAIC.
-- OpenMAIC classroom generation uses OpenMAIC's server-side model configuration (`openmaic.yml` and the model settings in the web app).
+- Do not assume the OpenClaw agent's own model or API key will be reused by 芯智觉醒.
+- Classroom generation uses the site's server-side model configuration (`openmaic.yml` and the model settings in the web app).
 - This skill must not rely on any request-time model or provider overrides.
 - Only that server-side configuration may control provider selection and defaults.
 - Do not default to asking the user to paste API keys into chat.
@@ -36,8 +36,8 @@ If present, read defaults from `~/.openclaw/openclaw.json` under:
         "enabled": true,
         "config": {
           "accessCode": "sk-xxx",
-          "repoDir": "/path/to/OpenMAIC",
-          "url": "http://localhost:3000"
+          "repoDir": "/path/to/project",
+          "url": "https://your-compatible-server.example"
         }
       }
     }
@@ -45,31 +45,31 @@ If present, read defaults from `~/.openclaw/openclaw.json` under:
 }
 ```
 
-- If `accessCode` is present, default to Live Demo mode and skip the mode-selection prompt — unless the user's intent is to extend/build on OpenMAIC (see the exception in Phase 0).
-- Use `repoDir` and `url` only as defaults for local mode.
+- If both `accessCode` and its matching hosted `url` are present, use hosted mode unless the user's intent is to extend the project (see Phase 0).
+- Use `repoDir` as the local checkout default. For local mode, omit the hosted access code and use the local deployment URL.
 - Still confirm before acting.
 
 ## SOP Phases
 
 ### 0. Choose Mode
 
-First check skill config for `accessCode`. If present, announce that a stored access code was found and proceed directly to Live Demo mode (load [references/live-demo.md](references/live-demo.md), skip phases 1–4). Do not ask the user to paste the code again. **Exception:** if the user's stated intent is to extend / build on / customize OpenMAIC or consume the `@openmaic/*` SDK (二次开发 / 二开 / SDK), do not auto-shortcut — go to the extend branch below regardless of `accessCode`. A returning Live Demo user who now wants to do 二开 should be routed to extend, not silently sent back to Live Demo.
+First check skill config for a hosted `url` and its `accessCode`. When both are present, announce that the configured service will be used and load [references/live-demo.md](references/live-demo.md), skipping phases 1–4. Do not ask the user to paste the code again. **Exception:** if they want to extend the project or consume the `@openmaic/*` SDK (二次开发 / 二开 / SDK), go to the extend branch regardless of the access code.
 
-If no `accessCode` in config (or the extend exception above applies), ask the user how they want to use OpenMAIC:
+If no matching hosted URL and access code are configured, ask how the user wants to use 芯智觉醒:
 
-1. **Use the OpenMAIC Live Demo** (recommended for quick start) — The cloud edition: the version officially deployed and hosted by the OpenMAIC team at open.maic.chat. Requires an access code (starts with `sk-`). Get yours by signing in at https://open.maic.chat, clicking your account in the top-right corner, opening "访问码设置" (access code settings), and generating a code; then add it to `~/.openclaw/openclaw.json` under `skills.entries.openmaic.config.accessCode`. No local setup needed.
+1. **Use a compatible hosted service** — Use the deployment address and access code provided by the service administrator. Store both in `~/.openclaw/openclaw.json` under `skills.entries.openmaic.config`. The service must support bearer-authenticated classroom generation.
 2. **Run locally** — Clone the repo, configure provider keys, and run on your machine.
-3. **Extend or build on OpenMAIC (二次开发)** — Fork the repo and customize the product, or consume the `@openmaic/*` SDK to build something new.
+3. **Extend 芯智觉醒 (二次开发)** — Customize the project or consume the compatible `@openmaic/*` SDK.
 
-If the user chooses Live Demo mode, load [references/live-demo.md](references/live-demo.md) and skip phases 1–4.
+If the user chooses hosted mode, load [references/live-demo.md](references/live-demo.md) and skip phases 1–4.
 If the user chooses local mode, proceed to phase 1 as usual.
-If the user chooses to extend/build on OpenMAIC, load [references/extend.md](references/extend.md) and skip the setup/generation phases.
+If the user chooses to extend the project, load [references/extend.md](references/extend.md) and skip the setup/generation phases.
 
 ### 1. Clone Or Reuse Existing Repo
 
 Load [references/clone.md](references/clone.md).
 
-Use this when the user has not installed OpenMAIC yet or when you need to confirm which local checkout to use.
+Use this when the user has not installed 芯智觉醒 yet or when you need to confirm which local checkout to use.
 
 ### 2. Choose Startup Mode
 

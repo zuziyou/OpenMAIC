@@ -4,11 +4,11 @@
 
 - Repo path is confirmed
 - Startup mode has been chosen
-- OpenMAIC is healthy at the selected `url`
+- 芯智觉醒 is healthy at the selected `url`
 - Provider keys are configured
 
-> **Live Demo mode**: If using the OpenMAIC Live Demo (open.maic.chat), all
-> preconditions (repo, startup, provider keys) are already satisfied.
+> **Hosted mode**: The selected compatible hosted deployment handles startup and
+> provider configuration.
 > Include `Authorization: Bearer <access-code>` header on all requests below.
 > See [live-demo.md](live-demo.md) for details.
 

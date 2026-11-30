@@ -3,7 +3,7 @@ title: Configuration
 description: Models and providers (openmaic.yml and the model settings), access control, feature flags and other server options.
 ---
 
-OpenMAIC has three configuration sources, and each has one job:
+芯智觉醒 has three configuration sources, and each has one job:
 
 | Source | Written by | Holds | Takes effect |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ OpenMAIC has three configuration sources, and each has one job:
 | Model settings in the web app | Users of a workspace | Their own providers, and assignments for every slot `openmaic.yml` does not lock, stored in the database | Immediately |
 | Environment variables (`.env.local`, a container secret) | The operator | Secrets that `openmaic.yml` references, and every other server option | At startup |
 
-`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/THU-MAIC/OpenMAIC/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/THU-MAIC/OpenMAIC/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
+`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/zuziyou/seai-learning-companion/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/zuziyou/seai-learning-companion/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
 
 Earlier releases configured models only through provider environment variables, `server-providers.yml`, `DEFAULT_MODEL` and `MODEL_ROUTES`. Since 1.6.0, use Model Settings or `openmaic.yml`; see [Migrating from the legacy configuration](#migrating-from-the-legacy-configuration).
 
@@ -749,7 +749,7 @@ slots:
   image: comfyui
 ```
 
-Place workflow JSON exported in API format in OpenMAIC's `public/` directory. Use filenames matching `comfyui-*.json` or containing `workflow`; OpenMAIC discovers these files automatically and offers them as workflows. With Docker, add the workflow before building the image or mount an individual workflow file into `/app/public/` in the container. Because the provider is declared by the deployment, a ComfyUI server on the host or a private network does not need `ALLOW_LOCAL_NETWORKS`.
+Place workflow JSON exported in API format in 芯智觉醒's `public/` directory. Use filenames matching `comfyui-*.json` or containing `workflow`; 芯智觉醒 discovers these files automatically and offers them as workflows. With Docker, add the workflow before building the image or mount an individual workflow file into `/app/public/` in the container. Because the provider is declared by the deployment, a ComfyUI server on the host or a private network does not need `ALLOW_LOCAL_NETWORKS`.
 
 ### Video generation providers
 
@@ -759,7 +759,7 @@ Video generation providers use `VIDEO_<PROVIDER>_API_KEY` and optionally `VIDEO_
 
 ### Document and media parsing
 
-The exact course-material formats depend on the selected parser. OpenMAIC currently supports text, PDF, Office documents, images, and some audio/video formats; supported formats and capabilities vary by provider.
+The exact course-material formats depend on the selected parser. 芯智觉醒 currently supports text, PDF, Office documents, images, and some audio/video formats; supported formats and capabilities vary by provider.
 
 ```bash
 # MinerU self-hosted
@@ -796,7 +796,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` is built into OpenMAIC and supports basic PDF parsing. For Office documents, images, and material requiring OCR, table, formula, or layout analysis, select a compatible MinerU, AliDocMind, MiniCPM-OCR or DeepSeek OCR provider.
+`unpdf` is built into 芯智觉醒 and supports basic PDF parsing. For Office documents, images, and material requiring OCR, table, formula, or layout analysis, select a compatible MinerU, AliDocMind, MiniCPM-OCR or DeepSeek OCR provider.
 
 DeepSeek OCR (`deepseek-ocr`) supports PDF, DOC, DOCX, PPT, PPTX, PNG, JPEG, WebP, GIF, and BMP, up to 100 MiB and 1,000 pages per file; the service limits a request to 180 seconds. It returns Markdown with headings, HTML tables, and LaTeX equations. Figures are cropped from PDFs and images; Word and PowerPoint files yield text only.
 

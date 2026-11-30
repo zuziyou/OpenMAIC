@@ -375,7 +375,7 @@ export const projectSchema = z
       if (!openmaicService?.courseRelease) {
         context.addIssue({
           code: 'custom',
-          message: `course stage ${stage.courseId} requires an OpenMAIC course release`,
+          message: `course stage ${stage.courseId} requires a 芯智觉醒 course release`,
           path: ['milestones', milestoneIndex, 'stages', stageIndex],
         });
         continue;
@@ -386,7 +386,7 @@ export const projectSchema = z
       ) {
         context.addIssue({
           code: 'custom',
-          message: `course stage ${stage.courseId} is not pinned to the OpenMAIC service release`,
+          message: `course stage ${stage.courseId} is not pinned to the 芯智觉醒 service release`,
           path: ['milestones', milestoneIndex, 'stages', stageIndex],
         });
       }

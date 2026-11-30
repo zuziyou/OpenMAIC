@@ -15,11 +15,11 @@ export function baseOptions(lang?: string): BaseLayoutProps {
       url: `${localePrefix}/`,
     },
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
-    // Link back to the live product, shown prominently in the top navbar.
+    // Link back to the product hosted alongside these docs.
     links: [
       {
-        text: 'Live Demo',
-        url: 'https://open.maic.chat',
+        text: appName,
+        url: '/',
         external: true,
       },
     ],

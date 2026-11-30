@@ -1,4 +1,4 @@
-import { OPENMAIC_GITHUB_REPO } from '@/lib/workbench/github-stars';
+import { PROJECT_GITHUB_REPO } from '@/lib/workbench/github-stars';
 
 /** A successful answer is good for an hour; GitHub's unauthenticated limit is 60 requests an hour. */
 export const GITHUB_STARS_TTL_MS = 60 * 60 * 1000;
@@ -18,12 +18,12 @@ async function fetchStars(): Promise<number | null> {
   try {
     const headers: Record<string, string> = {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'OpenMAIC',
+      'User-Agent': 'Xinzhi',
     };
     const token = process.env.GITHUB_TOKEN?.trim();
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    const response = await fetch(`https://api.github.com/repos/${OPENMAIC_GITHUB_REPO}`, {
+    const response = await fetch(`https://api.github.com/repos/${PROJECT_GITHUB_REPO}`, {
       headers,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       cache: 'no-store',

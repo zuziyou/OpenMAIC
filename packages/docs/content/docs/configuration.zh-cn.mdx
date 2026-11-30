@@ -3,7 +3,7 @@ title: 配置说明
 description: 模型与服务商（openmaic.yml 和模型设置）、访问控制、功能开关及其他服务端选项。
 ---
 
-OpenMAIC 有三个配置来源，各自只负责一件事：
+芯智觉醒 有三个配置来源，各自只负责一件事：
 
 | 来源 | 由谁编写 | 内容 | 何时生效 |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ OpenMAIC 有三个配置来源，各自只负责一件事：
 | Web 端的模型设置 | 工作区的用户 | 用户自己的服务商，以及 `openmaic.yml` 未锁定槽位的分配，保存在数据库中 | 立即生效 |
 | 环境变量（`.env.local`、容器 Secret） | 运维人员 | `openmaic.yml` 引用的密钥，以及其他所有服务端选项 | 启动时 |
 
-`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/THU-MAIC/OpenMAIC/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/THU-MAIC/OpenMAIC/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
+`DATABASE_URL` is required; other environment variables are optional (see [Deployment](./deployment.mdx)). Providers that use server credentials for model selection also need authorized model lists, as described below. See [`.env.example`](https://github.com/zuziyou/seai-learning-companion/blob/main/.env.example) for environment variables, [`openmaic.example.yml`](https://github.com/zuziyou/seai-learning-companion/blob/main/openmaic.example.yml) for a sample model configuration, and [Supported models](./supported-models.mdx) for preset and model IDs.
 
 从 1.6.0 起，请通过模型设置或 `openmaic.yml` 配置服务商和槽位。 [从旧配置迁移](#从旧配置迁移)
 
@@ -699,7 +699,7 @@ slots:
   image: comfyui
 ```
 
-把以 API 格式导出的工作流 JSON 放到 OpenMAIC 的 `public/` 目录中，文件名需匹配 `comfyui-*.json` 或包含 `workflow`；OpenMAIC 会自动发现这些文件并作为工作流提供。使用 Docker 时，请在构建镜像前加入工作流，或把单个工作流文件挂载到容器内的 `/app/public/`。由于该服务商由部署声明，运行在宿主机或内网中的 ComfyUI 不需要 `ALLOW_LOCAL_NETWORKS`。
+把以 API 格式导出的工作流 JSON 放到 芯智觉醒 的 `public/` 目录中，文件名需匹配 `comfyui-*.json` 或包含 `workflow`；芯智觉醒 会自动发现这些文件并作为工作流提供。使用 Docker 时，请在构建镜像前加入工作流，或把单个工作流文件挂载到容器内的 `/app/public/`。由于该服务商由部署声明，运行在宿主机或内网中的 ComfyUI 不需要 `ALLOW_LOCAL_NETWORKS`。
 
 ### 视频生成提供方
 
@@ -745,7 +745,7 @@ PDF_DEEPSEEK_OCR_API_KEY=
 PDF_DEEPSEEK_OCR_BASE_URL=https://api.deepseek.com/v1
 ```
 
-`unpdf` 内置于 OpenMAIC，可用于基础 PDF 解析。Office 文档、图片和需要 OCR、表格、公式或版面分析的材料，应选择兼容的 MinerU、AliDocMind、MiniCPM-OCR 或 DeepSeek OCR provider。
+`unpdf` 内置于 芯智觉醒，可用于基础 PDF 解析。Office 文档、图片和需要 OCR、表格、公式或版面分析的材料，应选择兼容的 MinerU、AliDocMind、MiniCPM-OCR 或 DeepSeek OCR provider。
 
 DeepSeek OCR（`deepseek-ocr`）支持 PDF、DOC、DOCX、PPT、PPTX、PNG、JPEG、WebP、GIF、BMP，单个文件最大 100 MiB、1,000 页；服务端单次请求限时 180 秒。输出为 Markdown，包含标题、HTML 表格和 LaTeX 公式。插图从 PDF 和图片中裁剪；Word 和 PowerPoint 文件只提取文本。
 

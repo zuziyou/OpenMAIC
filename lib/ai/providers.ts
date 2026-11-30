@@ -799,6 +799,12 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     icon: '/logos/qwen.svg',
     models: [
       {
+        id: 'qwen3.8-flash',
+        name: 'Qwen3.8 Flash',
+        contextWindow: 1000000,
+        capabilities: { streaming: true, tools: true, vision: true },
+      },
+      {
         id: 'qwen3.7-plus',
         name: 'Qwen3.7 Plus',
         contextWindow: 1000000,

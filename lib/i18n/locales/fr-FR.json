@@ -26,7 +26,7 @@
     "examplesLabel": "Exemples de sujets",
     "examplePython": "Apprendre Python de zéro",
     "exampleFourier": "Comprendre la transformée de Fourier par des exemples",
-    "slogan": "L’apprentissage génératif en classe interactive multi-agents",
+    "slogan": "Compagnon d’apprentissage IA",
     "greetingWithName": "Bonjour, {{name}}"
   },
   "toolbar": {
@@ -1929,7 +1929,7 @@
       "checkBalance": "Voir le solde",
       "quotaUnavailableTitle": "Le quota {{name}} n'est pas consultable ici",
       "quotaUnavailableBody": "Vérifiez ce qui reste sur le site {{name}}.",
-      "capsTitle": "Capacités dans OpenMAIC",
+      "capsTitle": "Capacités dans 芯智觉醒",
       "capsTitlePreview": "Ce que permet la connexion de ce forfait",
       "capsCount": "{{serving}} actives · {{included}} sur {{total}} incluses",
       "capsCountPreview": "{{included}} sur {{total}} incluses",
@@ -1972,7 +1972,7 @@
       "download": "Télécharger",
       "detailFailed": "Impossible de charger les détails du skill",
       "contentLabel": "Contenu",
-      "builtinDetailNote": "Ce skill est fourni avec OpenMAIC. Téléchargez-le pour l’importer dans un autre espace de travail d’agent.",
+      "builtinDetailNote": "Ce skill est fourni avec 芯智觉醒. Téléchargez-le pour l’importer dans un autre espace de travail d’agent.",
       "upload": "Importer",
       "uploading": "Importation…",
       "uploadFailed": "Impossible d’importer le skill. Vérifiez le fichier et réessayez.",
@@ -2635,7 +2635,7 @@
       "menu": "Compte et paramètres",
       "profileSaved": "Enregistré",
       "language": "Langue",
-      "about": "À propos d’OpenMAIC",
+      "about": "À propos d’芯智觉醒",
       "aboutBody": "Une plateforme open source qui transforme n’importe quel sujet en classe interactive, avec des enseignants et des camarades IA. Publiée sous licence MIT.",
       "viewOnGithub": "Voir sur GitHub",
       "docs": "Documentation",
@@ -2671,8 +2671,8 @@
       "count": "{{index}} / {{total}}",
       "openGuide": "Suivre le cours d’essai",
       "welcome": {
-        "title": "Bienvenue sur OpenMAIC",
-        "body": "Dites ce que vous voulez apprendre : OpenMAIC en fait un cours interactif avec un enseignant IA et des camarades."
+        "title": "Bienvenue sur 芯智觉醒",
+        "body": "Dites ce que vous voulez apprendre : 芯智觉醒 en fait un cours interactif avec un enseignant IA et des camarades."
       },
       "start": {
         "title": "Pour commencer",
@@ -2680,7 +2680,7 @@
       },
       "courses": {
         "title": "Le cours d’essai",
-        "body": "Ce cours de 5 minutes a lui aussi été fait avec OpenMAIC. Ouvrez-le pour voir où se passe un cours."
+        "body": "Ce cours de 5 minutes a lui aussi été fait avec 芯智觉醒. Ouvrez-le pour voir où se passe un cours."
       },
       "library": {
         "title": "Base de connaissances",
@@ -2844,7 +2844,7 @@
     "settings": {
       "title": "Sandbox",
       "advanced": "Advanced: connection, desktop and limits",
-      "description": "Configure the shared execution environment for this OpenMAIC installation. Only the installation owner or a verified administrator can change it.",
+      "description": "Configure the shared execution environment for this 芯智觉醒 installation. Only the installation owner or a verified administrator can change it.",
       "enabled": "Enable sandboxes and project workspace",
       "enabledStatus": "Sandbox configured",
       "disabledStatus": "Sandbox disabled or incomplete",
@@ -2867,7 +2867,7 @@
       "lifetimeMs": "Lifetime (seconds)",
       "maxActivePerOwner": "Per-owner concurrency",
       "maxActive": "Installation concurrency",
-      "limitsHint": "These limits apply to this OpenMAIC installation. Other deployments and direct SDK calls are not included.",
+      "limitsHint": "These limits apply to this 芯智觉醒 installation. Other deployments and direct SDK calls are not included.",
       "save": "Save configuration",
       "saving": "Saving…",
       "refresh": "Refresh configuration",
@@ -2919,13 +2919,13 @@
     "closePreview": "Close preview access",
     "previewAdvice": "If the embedded preview cannot authorize, use Open in new tab. Browser cookie settings can restrict embedded previews.",
     "application": "Project application",
-    "connectAgent": "Connect an OpenMAIC agent session",
+    "connectAgent": "Connect an 芯智觉醒 agent session",
     "agentAdvice": "Attach an existing session you own. Tools become available on its next turn. Access lasts one hour; shell access permits any action inside this environment.",
     "agentSession": "Agent session ID",
     "sessionId": "Session ID",
     "allowWrites": "Allow file changes",
     "allowCommands": "Allow commands",
-    "sessionConnected": "Session connected. Send its next message in OpenMAIC to use the project tools.",
+    "sessionConnected": "Session connected. Send its next message in 芯智觉醒 to use the project tools.",
     "sessionRevoked": "Session sandbox access revoked. Commands already started must be stopped separately.",
     "connectSession": "Connect session",
     "revokeAccess": "Revoke access",
@@ -3490,13 +3490,13 @@
       "theme": "Apparence",
       "light": "Clair",
       "dark": "Sombre",
-      "preview": "Image de mes réalisations OpenMAIC",
+      "preview": "Image de mes réalisations 芯智觉醒",
       "save": "Enregistrer l’image",
       "saveHint": "Sur mobile, un appui long sur l’image permet aussi de voir les options disponibles.",
       "imageFailed": "Impossible de préparer l’image. Réessayez.",
       "rendering": "Préparation de l’image…",
       "achievement": "Mes réalisations",
-      "invite": "Créez avec OpenMAIC",
+      "invite": "Créez avec 芯智觉醒",
       "tagline": "Commencez par un petit projet. Entraînez-vous à coder avec l’IA.",
       "testsPassed": "Tests de comportement réussis",
       "decisionsLabel": "Décisions prises",

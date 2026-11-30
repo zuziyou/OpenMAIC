@@ -37,7 +37,7 @@ export async function renderReportShareImage(
   const printedDestination = destination ? reportShareDisplayUrl(destination) : '';
   const background = reportShareCampaign.backgrounds[theme];
   const [logo, qr, artwork] = await Promise.all([
-    loadImage('/openmaic-share-logo.png'),
+    loadImage('/logo-horizontal.png'),
     destination ? qrPngDataUrl(destination).then(loadImage) : null,
     background ? loadImage(background) : null,
   ]);
@@ -188,8 +188,12 @@ export async function renderReportShareImage(
       color,
     );
   }
-  // Use the supplied official wordmark intact; no platform-font imitation.
-  ctx.drawImage(logo, 64, 56, 344, 344 * (logo.naturalHeight / logo.naturalWidth));
+  const wordmarkHeight = 344 * (logo.naturalHeight / logo.naturalWidth);
+  if (dark) {
+    ctx.fillStyle = '#f7fbff';
+    ctx.fillRect(56, 48, 360, wordmarkHeight + 16);
+  }
+  ctx.drawImage(logo, 64, 56, 344, wordmarkHeight);
   // A compact party-popper illustration uses vectors instead of emoji fonts.
   ctx.save();
   ctx.translate(1030, 92);

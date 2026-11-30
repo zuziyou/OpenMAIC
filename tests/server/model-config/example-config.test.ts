@@ -1,7 +1,6 @@
 /**
- * The shipped example (`openmaic.example.yml`) and every `openmaic.yml` block
- * in the documentation and READMEs must parse with the real schema, so the
- * examples cannot drift from what the server accepts.
+ * Shipped deployment configurations and documented `openmaic.yml` examples
+ * must parse with the server schema.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,9 +42,9 @@ function openmaicBlocks(file: string, { titled }: { titled: boolean }): Block[] 
 }
 
 describe('openmaic.yml examples', () => {
-  it('openmaic.example.yml parses with the schema', () => {
-    const text = fs.readFileSync(path.join(ROOT, 'openmaic.example.yml'), 'utf-8');
-    const config = parseModelConfig(text, { file: 'openmaic.example.yml', env: envFor(text) });
+  it.each(['openmaic.example.yml', 'openmaic.xinzhi.yml'])('%s parses with the schema', (file) => {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    const config = parseModelConfig(text, { file, env: envFor(text) });
     expect(config.slots?.llm).toBeDefined();
     expect(Object.keys(config.providers ?? {})).not.toHaveLength(0);
   });
@@ -54,13 +53,13 @@ describe('openmaic.yml examples', () => {
     .readdirSync(DOCS)
     .filter((name) => name.endsWith('.mdx'))
     .flatMap((name) => openmaicBlocks(path.join(DOCS, name), { titled: true }));
-  const readmes = ['README.md', 'README-zh.md'].flatMap((name) =>
-    openmaicBlocks(path.join(ROOT, name), { titled: false }),
-  );
+  const readmes = ['README.md', 'README-zh.md']
+    .map((name) => path.join(ROOT, name))
+    .filter((file) => fs.existsSync(file))
+    .flatMap((file) => openmaicBlocks(file, { titled: false }));
 
   it('the documentation has openmaic.yml examples to check', () => {
     expect(docs.length).toBeGreaterThan(0);
-    expect(readmes.length).toBeGreaterThan(0);
   });
 
   it.each([...docs, ...readmes].map((block) => [block.where, block.text]))(

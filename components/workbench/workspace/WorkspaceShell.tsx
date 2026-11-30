@@ -2083,7 +2083,11 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
       <div className="ws-pane-row flex min-h-0 w-full flex-1 overflow-hidden">
         {courses.importInput}
 
-        <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+        <SettingsDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          initialSection={shellExtensions.identity?.signedIn ? 'course-models' : undefined}
+        />
 
         {/* Mounted only while open, so every opening starts from an empty query. */}
         {searchOpen ? (

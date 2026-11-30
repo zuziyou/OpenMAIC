@@ -371,6 +371,22 @@ async function validateBootConfiguration(): Promise<void> {
   //
   // A registration that throws stops the process too, reported as a startup
   // failure with its stack (it is host code, not a setting).
+  const { metaxAuthOrigin } = await import('@/lib/server/identity/host/metax-session');
+  let metaxOrigin: string | undefined;
+  runConfigurationCheck(() => {
+    metaxOrigin = metaxAuthOrigin();
+    if (process.env.XINZHI_MODEL_API_KEY && !metaxOrigin) {
+      throw new Error('XINZHI_METAX_AUTH_ORIGIN is required with the shared Xinzhi model key.');
+    }
+  });
+  if (metaxOrigin) {
+    const { configureOwnerAuthentication } = await import('@/lib/server/identity');
+    const { metaxOwnerAuthMethod } = await import('@/lib/server/identity/host/metax-owner');
+    configureOwnerAuthentication({
+      methods: [metaxOwnerAuthMethod(metaxOrigin)],
+      anonymousFallback: false,
+    });
+  }
   const { validateOwnerIdentityConfiguration } = await import('@/lib/server/identity/registry');
   runConfigurationCheck(validateOwnerIdentityConfiguration);
 
