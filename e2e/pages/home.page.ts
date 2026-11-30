@@ -1,4 +1,5 @@
 import type { Page, Locator } from '@playwright/test';
+import { DEFAULT_BRAND } from '../../lib/brand/brand-config';
 
 export class HomePage {
   readonly page: Page;
@@ -8,7 +9,7 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.logo = page.locator('img[alt="OpenMAIC"]');
+    this.logo = page.getByRole('img', { name: DEFAULT_BRAND.productName, exact: true });
     this.textarea = page.locator('textarea');
     this.enterButton = page
       .getByRole('button', { name: /enter/i })
