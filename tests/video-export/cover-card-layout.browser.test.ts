@@ -118,7 +118,7 @@ const CONTENT = {
   },
 } satisfies Record<string, CoverContent>;
 
-const DEFAULT_CTA = resolveVideoExportCta(undefined)!;
+const DEFAULT_CTA = resolveVideoExportCta('https://learn.example.test/')!;
 const WWW_CTA = resolveVideoExportCta('https://www.example.test/learn/')!;
 const MAX_WIDTH_CTA = resolveVideoExportCta(`a.co/${'W'.repeat(91)}`)!;
 const MAX_UNICODE_CTA_RAW = `a.co/${'学'.repeat(91)}`;
@@ -504,7 +504,7 @@ interface Scenario {
 
 const SCENARIOS: Scenario[] = [
   {
-    name: 'Quiz default CTA',
+    name: 'Quiz configured CTA',
     kind: 'quiz',
     frame: '720p',
     locale: 'en-US',
