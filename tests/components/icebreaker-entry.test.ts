@@ -15,7 +15,7 @@ vi.mock('@/lib/config/feature-flags', () => ({ isServerPersistenceConfigured: ()
 vi.mock('@/lib/workbench/entry-gate', () => ({ isWorkbenchEntryEnabled: () => true }));
 vi.mock('@/components/workbench/WorkspaceEntry', () => ({ WorkspaceEntry: () => null }));
 vi.mock('@/app/classic-home', () => ({ ClassicHomePage: () => null }));
-vi.mock('@/lib/server/identity/resolve', () => ({ resolveRequestOwner: mocks.resolve }));
+vi.mock('@/lib/server/identity/resolve', () => ({ readPageOwner: mocks.resolve }));
 vi.mock('@/lib/server/icebreaker', () => ({
   isIcebreakerLearner: mocks.learner,
   getIcebreakerState: mocks.state,
@@ -46,7 +46,7 @@ const visit = async (query: EntryQuery = {}, classroomId?: string) =>
 describe('first-visit entry routing', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.resolve.mockResolvedValue({ ok: true, principal });
+    mocks.resolve.mockResolvedValue(principal);
     mocks.learner.mockReturnValue(true);
     mocks.state.mockResolvedValue(fresh);
   });
@@ -59,6 +59,13 @@ describe('first-visit entry routing', () => {
     });
     mocks.state.mockResolvedValue({ ...fresh, profiled: true, completed: true });
     expect((await visit()).props.children).toBe(destination);
+  });
+
+  it('keeps the original page when there is no existing host identity', async () => {
+    mocks.resolve.mockResolvedValue(null);
+    expect(await visit()).toBe(destination);
+    expect(mocks.state).not.toHaveBeenCalled();
+    expect(mocks.course).not.toHaveBeenCalled();
   });
 
   it('carries a teacher’s assigned course into onboarding and preserves the existing missing-course screen', async () => {
