@@ -40,7 +40,22 @@ const OTHER_COOKIE = '8c7b6a5d-4e3f-4b2a-8d9c-8f7e6d5c4b3a';
 const OWNER = `anon:${OWNER_COOKIE}`;
 
 const OUTLINES: SceneOutline[] = [
-  { id: 'o1', type: 'slide', title: 'Intro', description: 'Why', keyPoints: ['a'], order: 1 },
+  {
+    id: 'o1',
+    type: 'slide',
+    title: 'Intro',
+    description: 'Why',
+    keyPoints: ['a'],
+    order: 1,
+    icebreakerHook: {
+      id: 'source',
+      domain: 'Biology',
+      question: 'Where does most tree dry mass come from?',
+      options: ['Soil', 'Air'],
+      answerIndex: 1,
+      explanation: 'Photosynthesis fixes carbon from carbon dioxide.',
+    },
+  },
   { id: 'o2', type: 'slide', title: 'Body', description: 'How', keyPoints: ['b'], order: 2 },
 ];
 
@@ -321,6 +336,7 @@ describe.skipIf(!contractUrl)('the headless classroom API on PostgreSQL', () => 
     expect((await store.listDocuments()).map((doc) => doc.id)).toContain(classroomId);
     const document = (await store.loadDocument(classroomId))!;
     expect(document.stage.name).toBe('Plants');
+    expect(document.stage).toMatchObject({ icebreakerHook: OUTLINES[0].icebreakerHook });
     expect(document.stage.generatedAgentConfigs?.map((agent) => agent.id)).toEqual([
       'gen-teacher',
       'gen-student',

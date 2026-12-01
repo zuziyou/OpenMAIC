@@ -1,10 +1,18 @@
-'use client';
-
 import { ClassroomSurface } from '@/components/classroom/ClassroomSurface';
-import { useParams } from 'next/navigation';
+import { LearnerEntry } from '@/components/icebreaker/LearnerEntry';
+import type { EntryQuery } from '@/lib/icebreaker/entry';
 
-export default function ClassroomDetailPage() {
-  const params = useParams<{ id: string }>();
-
-  return <ClassroomSurface classroomId={params.id} variant="page" />;
+export default async function ClassroomDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<EntryQuery>;
+}) {
+  const { id } = await params;
+  return (
+    <LearnerEntry searchParams={searchParams} classroomId={id}>
+      <ClassroomSurface classroomId={id} variant="page" />
+    </LearnerEntry>
+  );
 }

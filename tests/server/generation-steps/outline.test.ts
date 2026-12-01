@@ -39,6 +39,18 @@ const OUTLINE_TEXT = JSON.stringify({
   ],
 });
 
+const hook = {
+  id: 'unit',
+  domain: '数学',
+  question: 'Which is greater?',
+  context: 'Split two identical cakes into halves and thirds.',
+  result: '½',
+  detail: '½ > ⅓',
+  options: ['½', '⅓'],
+  answerIndex: 0,
+  explanation: 'Two equal pieces are larger than three pieces of the same whole.',
+};
+
 /** Each stream call answers the next text in turn (the last one repeats). */
 function streams(...texts: string[]) {
   let call = 0;
@@ -68,6 +80,24 @@ function stepContext(events: OutlineEvent[], signal?: AbortSignal) {
 }
 
 describe('outline step', () => {
+  it('requests the course opener and retains its answer through outline confirmation', async () => {
+    const source = JSON.parse(OUTLINE_TEXT);
+    source.outlines[0].icebreakerHook = hook;
+    streams(JSON.stringify(source));
+    const result = await generateOutlines({ ...body, model }, stepContext([]));
+    expect(mocks.streamLLM.mock.calls[0][0].system).toContain('icebreakerHook');
+    const { normalizeSceneOutlines } = await import('@/lib/server/generation/outline-schema');
+    expect(normalizeSceneOutlines(result.outlines)).toMatchObject({
+      ok: true,
+      value: [{ icebreakerHook: hook }, { id: 'o2' }],
+    });
+    source.outlines[0].icebreakerHook = { ...hook, answerIndex: 9 };
+    source.outlines.forEach((outline: Record<string, unknown>, index: number) => {
+      outline.order = index + 1;
+    });
+    const invalid = normalizeSceneOutlines(source.outlines);
+    expect(invalid.ok && invalid.value[0].icebreakerHook).toBeUndefined();
+  });
   beforeEach(() => {
     vi.resetModules();
     mocks.streamLLM.mockReset();

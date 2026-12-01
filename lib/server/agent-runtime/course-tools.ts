@@ -29,9 +29,8 @@
  */
 import type { AgentTool } from '@earendil-works/pi-agent-core';
 import type { DocumentFolderStore, DocumentStore, MaicDocument } from '@openmaic/storage';
-import type { Stage } from '@openmaic/dsl';
 
-import type { Scene } from '@/lib/types/stage';
+import type { Scene, Stage } from '@/lib/types/stage';
 import { STAGE_WRITER_TOOL_NAMES } from '@/lib/agent-runtime/stage-writer-tools';
 import { buildDslCourseTools, DSL_COURSE_TOOL_NAMES } from './dsl-tools';
 import { CURRICULUM_ALLOWLIST } from './curriculum-tools';

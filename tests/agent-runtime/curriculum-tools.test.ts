@@ -218,9 +218,23 @@ describe('create_stage', () => {
   it('mints a server-job document skeleton and returns the classroom url', async () => {
     const store = makeStore();
     const deps = makeDeps({ store });
+    const hook = {
+      id: 'python-hook',
+      domain: '编程',
+      question: '空列表算真吗？',
+      options: ['真', '假'],
+      answerIndex: 1,
+      explanation: '空列表在条件判断中为假。',
+    };
+    const invalid = await runTool(deps, 'create_stage', {
+      title: 'Python',
+      icebreakerHook: { ...hook, answerIndex: 2 },
+    });
+    expect(invalid.isError).toBe(true);
     const result = await runTool(deps, 'create_stage', {
       title: 'Day 1 — Python',
       brief: 'basics',
+      icebreakerHook: hook,
     });
 
     expect(result.isError).toBeUndefined();
@@ -233,6 +247,7 @@ describe('create_stage', () => {
     const saved = await doc;
     expect(saved?.stage.name).toBe('Day 1 — Python');
     expect(saved?.stage.description).toBe('basics');
+    expect(saved?.stage.icebreakerHook).toEqual(hook);
     expect(saved?.scenes).toEqual([]);
     expect(saved?.outline).toMatchObject({
       outlines: [],

@@ -46,6 +46,10 @@ describe('embedded persistence route', () => {
       ...(await importOriginal<object>()),
       ensurePBLStudySchema: vi.fn().mockResolvedValue(undefined),
     }));
+    vi.doMock('@/lib/persistence/icebreaker', async (importOriginal) => ({
+      ...(await importOriginal<object>()),
+      ensureIcebreakerSchema: vi.fn().mockResolvedValue(undefined),
+    }));
     vi.doMock('@/lib/persistence/legacy-classroom-imports', async (importOriginal) => ({
       ...(await importOriginal<object>()),
       ensureLegacyClassroomImportSchema: vi.fn().mockResolvedValue(undefined),

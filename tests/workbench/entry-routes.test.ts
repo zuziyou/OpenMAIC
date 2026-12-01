@@ -31,6 +31,8 @@ import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
 import WorkbenchNewCompatibilityPage from '@/app/workbench/new/page';
 import WorkspacePage from '@/app/workspace/page';
 
+const props = { searchParams: Promise.resolve({}) };
+
 describe('workbench entry routes', () => {
   beforeEach(() => {
     state.enabled = false;
@@ -39,7 +41,7 @@ describe('workbench entry routes', () => {
   });
 
   it('redirects the workspace home instead of rendering a broken shell when disabled', () => {
-    expect(() => WorkspacePage()).toThrow('redirect:/');
+    expect(() => WorkspacePage(props)).toThrow('redirect:/');
     expect(navigation.redirect).toHaveBeenCalledWith('/');
   });
 
@@ -50,21 +52,21 @@ describe('workbench entry routes', () => {
 
   it('renders both entry routes when the shared gate is enabled', () => {
     state.enabled = true;
-    expect(WorkspacePage()).toBeTruthy();
+    expect(WorkspacePage(props)).toBeTruthy();
     expect(WorkbenchNewCompatibilityPage()).toBeTruthy();
     expect(navigation.redirect).not.toHaveBeenCalled();
     expect(navigation.notFound).not.toHaveBeenCalled();
   });
 
   it('keeps the classic home at / when disabled, so the workspace redirect cannot loop', () => {
-    const home = HomePage() as ReactElement;
+    const home = HomePage(props).props.children as ReactElement;
     expect(home.type).toBe(ClassicHomePage);
     expect(navigation.redirect).not.toHaveBeenCalled();
   });
 
   it('renders the workspace itself at / when enabled', () => {
     state.enabled = true;
-    const home = HomePage() as ReactElement;
+    const home = HomePage(props).props.children as ReactElement;
     expect(home.type).toBe(WorkspaceEntry);
     expect(navigation.redirect).not.toHaveBeenCalled();
   });

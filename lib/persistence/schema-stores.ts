@@ -20,6 +20,7 @@ import { USER_SKILL_PG_MIGRATIONS } from '@openmaic/storage/skill/pg';
 import { OWNER_AGENT_MIGRATIONS } from '@/lib/server/agents/store';
 
 import { GENERATION_RUN_MIGRATIONS } from './generation-runs';
+import { ICEBREAKER_MIGRATIONS } from './icebreaker';
 import { LEGACY_CLASSROOM_IMPORT_MIGRATIONS } from './legacy-classroom-imports';
 import { LEGACY_IMPORT_BINDING_MIGRATIONS } from './legacy-import-bindings';
 import { OWNER_MATERIAL_MIGRATIONS } from './owner-materials';
@@ -51,5 +52,6 @@ export const APP_SCHEMA_STORES: readonly SchemaMigrationSet[] = [
   SANDBOX_ENVIRONMENT_MIGRATIONS,
   PBL_PROJECT_MIGRATIONS,
   PBL_MIGRATIONS,
+  ICEBREAKER_MIGRATIONS,
   RENDER_JOB_MIGRATIONS,
 ];

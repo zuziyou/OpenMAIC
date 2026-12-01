@@ -5,8 +5,8 @@
  * the step's events to the browser.
  *
  * Interactive mode and the server-enabled task engine mode keep their own
- * prompt templates; standard generation is byte-identical to the generation
- * package's outline prompt. The stream is retried on the same model, then
+ * prompt templates; standard generation uses the generation package's
+ * outline prompt. The stream is retried on the same model, then
  * once on the stage's fallback model, and every retry is reported as an event.
  */
 import { prepareVisionImages } from '../vision-images';
@@ -30,6 +30,7 @@ import type { AgentInfo } from '@openmaic/generation';
 import { DEFAULT_LANGUAGE_DIRECTIVE } from '@openmaic/generation';
 import { MAX_PDF_CONTENT_CHARS, MAX_VISION_IMAGES } from '@/lib/constants/generation';
 import { MAX_OUTLINE_SCENES } from '@/lib/server/generation/outline-schema';
+import { ICEBREAKER_AUTHORING_PROMPT } from '@/lib/icebreaker/authoring';
 import { nanoid } from 'nanoid';
 import type {
   UserRequirements,
@@ -537,7 +538,13 @@ async function prepareOutline(
     model,
     requirement: requirements.requirement,
     taskEngineMode,
-    prompts,
+    prompts: {
+      ...prompts,
+      system:
+        prompts.system +
+        '\n\nOn the first scene outline only, add icebreakerHook. ' +
+        ICEBREAKER_AUTHORING_PROMPT,
+    },
     ...(visionImages ? { visionImages } : {}),
   };
 }

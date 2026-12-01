@@ -134,11 +134,11 @@ async function withPendingClaim(
 async function resolveWithMethods(
   ask: (method: OwnerAuthMethod) => Promise<OwnerAuthMethodResult>,
   claimHeaders: () => Promise<Headers>,
-  inContext: boolean,
+  entry: 'request' | 'action' | 'page',
 ): Promise<AuthOutcome> {
   const { methods, anonymousFallback } = ownerAuthConfigurationForResolution();
   for (const method of methods) {
-    const result = checkedResult(await ask(method), method.name, inContext);
+    const result = checkedResult(await ask(method), method.name, entry === 'action');
     if (result.status === 'not-applicable') continue;
     if (result.status === 'invalid') {
       log.debug(
@@ -147,17 +147,19 @@ async function resolveWithMethods(
       );
       return INVALID;
     }
+    // A page render cannot deliver cookies returned by a host method.
+    if (entry === 'page' && result.setCookies?.length) return INVALID;
     return {
       ok: true,
       principal: await withPendingClaim(result.principal, method, claimHeaders),
       ...(result.setCookies?.length ? { setCookies: result.setCookies } : {}),
     };
   }
-  if (!anonymousFallback) return INVALID;
+  if (!anonymousFallback || entry === 'page') return INVALID;
   const result = checkedResult(
     await ask(anonymousCookieMethod),
     anonymousCookieMethod.name,
-    inContext,
+    entry === 'action',
   );
   if (result.status !== 'authenticated') {
     throw new Error('The anonymous cookie method did not authenticate');
@@ -183,10 +185,20 @@ export function resolveRequestOwner(req: OwnerAuthRequest): Promise<AuthOutcome>
   const resolution = resolveWithMethods(
     (method) => method.authenticate(req),
     async () => req.headers,
-    false,
+    'request',
   );
   resolutions.set(req, resolution);
   return resolution;
+}
+
+/** Inspect an existing host identity during rendering, without using the anonymous cookie fallback. */
+export async function readPageOwner(headers: Headers): Promise<OwnerPrincipal | null> {
+  const outcome = await resolveWithMethods(
+    (method) => method.authenticate({ headers }),
+    async () => headers,
+    'page',
+  );
+  return outcome.ok ? outcome.principal : null;
 }
 
 /** A request whose credential was refused, or that presented none a method accepts. */
@@ -211,7 +223,7 @@ async function resolveContextOwner(): Promise<AuthOutcome> {
         ? method.authenticateFromContext()
         : method.authenticate({ headers: await contextHeaders() }),
     contextHeaders,
-    true,
+    'action',
   );
 }
 

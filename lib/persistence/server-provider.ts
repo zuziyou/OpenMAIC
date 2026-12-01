@@ -17,6 +17,7 @@ import { configuredLazyAssetByteStore } from '@/lib/persistence/asset-byte-store
 import { resolveAssetPendingTtlMs } from '@/lib/persistence/asset-pending-ttl';
 import { resolveAssetQuotaBytes } from '@/lib/persistence/asset-quota';
 import { ensureLegacyClassroomImportSchema } from '@/lib/persistence/legacy-classroom-imports';
+import { ensureIcebreakerSchema } from '@/lib/persistence/icebreaker';
 import { ensureOwnerMaterialSchema } from '@/lib/persistence/owner-materials';
 import { fenceOwnerWrite } from '@/lib/persistence/owner-merges';
 import { withSchemaBootstrapLock } from '@/lib/persistence/schema-bootstrap-lock';
@@ -101,6 +102,7 @@ async function createServerPersistenceProvider(
       await ensureAssetSchema(locked);
       await ensurePBLProjectSchema(locked);
       await ensurePBLStudySchema(locked);
+      await ensureIcebreakerSchema(locked);
       await ensureLegacyClassroomImportSchema(locked);
       await ensureWorkspaceModelConfigSchema(locked);
       await ensureOwnerAgentSchema(locked);

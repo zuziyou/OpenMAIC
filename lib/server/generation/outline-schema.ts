@@ -13,6 +13,7 @@
  * Normalizing a normalized outline changes nothing.
  */
 import { WIDGET_TYPES } from '@openmaic/dsl';
+import { icebreakerHookSchema } from '@/lib/icebreaker/types';
 
 import type { SceneOutline } from '@/lib/types/generation';
 
@@ -177,6 +178,7 @@ function sceneOutline(value: unknown, index: number): SceneOutline {
     throw new OutlineRefused(`${at}.order must be an integer from 0 to ${MAX_ORDER}`);
   }
   const widgetOutline = record(raw.widgetOutline);
+  const hook = icebreakerHookSchema.safeParse(raw.icebreakerHook);
   return defined({
     id,
     type: type as SceneOutline['type'],
@@ -184,6 +186,7 @@ function sceneOutline(value: unknown, index: number): SceneOutline {
     description: text(raw.description) ?? '',
     keyPoints: texts(raw.keyPoints, { nonEmpty: true }) ?? [],
     teachingObjective: text(raw.teachingObjective),
+    icebreakerHook: hook.success ? hook.data : undefined,
     estimatedDuration: finite(raw.estimatedDuration),
     order,
     languageNote: text(raw.languageNote),
