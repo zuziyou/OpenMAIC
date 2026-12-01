@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { IcebreakerVisit } from '@/components/icebreaker/IcebreakerVisit';
 import { icebreakerEntry } from '@/lib/icebreaker/entry';
+import { useFirstVisitHome } from '@/lib/icebreaker/home-context';
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
@@ -32,11 +33,14 @@ afterEach(async () => {
 });
 
 async function enter() {
+  function Home() {
+    return useFirstVisitHome()?.content ?? createElement('p', null, '目标页面');
+  }
   const visit = {
     entry: icebreakerEntry({}),
     state: { completed: false, interestDomain: null },
     course: null,
-    children: createElement('p', null, '目标页面'),
+    children: createElement(Home),
   };
   await act(async () => root.render(createElement(IcebreakerVisit, visit)));
 }

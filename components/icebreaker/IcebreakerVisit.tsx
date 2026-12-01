@@ -1,7 +1,9 @@
 'use client';
 
 import { nanoid } from 'nanoid';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { FirstVisitHomeContext } from '@/lib/icebreaker/home-context';
 import type { IcebreakerEntry } from '@/lib/icebreaker/entry';
 import type { IcebreakerCourse, IcebreakerEvent, IcebreakerState } from '@/lib/icebreaker/types';
 import { IcebreakerStage } from './IcebreakerStage';
@@ -20,19 +22,24 @@ export function IcebreakerVisit({
   state,
   course,
   children,
+  workspaceSurface,
 }: {
   entry: IcebreakerEntry;
   state: IcebreakerState | null;
   course: IcebreakerCourse | null;
   children: ReactNode;
+  workspaceSurface?: ReactNode;
 }) {
+  const router = useRouter();
   const [finished, setFinished] = useState(false);
+  const [summary, setSummary] = useState(false);
   const [interest, setInterest] = useState(state?.interestDomain ?? null);
   const [failed, setFailed] = useState(false);
   const session = useRef<{ id: string; start: number } | null>(null);
   const queue = useRef<IcebreakerEvent[]>([]);
   const sending = useRef(false);
   const submitted = useRef(false);
+  const courseReturnPath = useRef<string | null>(null);
 
   const flush = useCallback(async () => {
     if (sending.current) return;
@@ -78,8 +85,11 @@ export function IcebreakerVisit({
   );
 
   useEffect(() => {
+    if (entry.courseId && !courseReturnPath.current) {
+      courseReturnPath.current = location.pathname + location.search + location.hash;
+    }
     record('enter', null);
-  }, [record]);
+  }, [record, entry.courseId]);
 
   useEffect(() => {
     // A reload can occur while the first write is still in flight. Send the
@@ -92,11 +102,19 @@ export function IcebreakerVisit({
     return () => window.removeEventListener('pagehide', sendPending);
   }, []);
 
+  function returnToDestination() {
+    setFinished(true);
+    const target = courseReturnPath.current;
+    if (target && target !== location.pathname + location.search + location.hash)
+      router.replace(target);
+  }
+
   function finish(type: 'skip' | 'complete', domain: string | null) {
     if (submitted.current) return;
     submitted.current = true;
     record(type, domain);
-    setFinished(true);
+    if (type === 'complete') setSummary(true);
+    else returnToDestination();
   }
 
   const content =
@@ -110,11 +128,21 @@ export function IcebreakerVisit({
         onReveal={(domain) => record('reveal', domain)}
         onSkip={(domain) => finish('skip', domain)}
         onContinue={() => finish('complete', course?.hook?.domain ?? interest)}
+        showSummary={summary}
+        continuation={
+          <button
+            type="button"
+            className="mt-5 self-start rounded-xl bg-primary px-5 py-3 text-primary-foreground"
+            onClick={returnToDestination}
+          >
+            继续
+          </button>
+        }
       />
     ) : null;
   return (
-    <>
-      {content ?? children}
+    <FirstVisitHomeContext.Provider value={content ? { immersive: !summary, content } : null}>
+      {content ? (workspaceSurface ?? children) : children}
       {failed && (
         <div
           role="alert"
@@ -126,6 +154,6 @@ export function IcebreakerVisit({
           </button>
         </div>
       )}
-    </>
+    </FirstVisitHomeContext.Provider>
   );
 }

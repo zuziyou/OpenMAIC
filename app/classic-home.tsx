@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef, useDeferredValue, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useFirstVisitHome } from '@/lib/icebreaker/home-context';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowUp,
@@ -149,6 +150,7 @@ const initialFormState: FormState = {
 };
 
 function HomePage() {
+  const firstVisit = useFirstVisitHome();
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
@@ -715,9 +717,10 @@ function HomePage() {
     />
   );
 
-  return (
+  const withHomeChrome = (content: React.ReactNode) => (
     <div
       data-testid="home-page"
+      data-first-visit={firstVisit ? (firstVisit.immersive ? 'game' : 'profile') : undefined}
       data-mobile={mobile}
       className="home-page min-h-[100dvh] w-full bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center p-4 pt-16 md:p-8 md:pt-16 overflow-x-hidden"
     >
@@ -842,6 +845,22 @@ function HomePage() {
         initialSection={settingsSection}
       />
 
+      {content}
+    </div>
+  );
+
+  if (firstVisit) {
+    return withHomeChrome(
+      <main
+        className={firstVisit.immersive ? 'fixed inset-0 z-50 overflow-y-auto' : 'w-full bg-card'}
+      >
+        {firstVisit.content}
+      </main>,
+    );
+  }
+
+  return withHomeChrome(
+    <>
       {/* ═══ Background Decor ═══ */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
@@ -1619,7 +1638,7 @@ function HomePage() {
       <div className="home-footer mt-auto pt-12 pb-4 text-center text-xs text-muted-foreground/40">
         {DEFAULT_BRAND.productName} · {t('home.slogan')}
       </div>
-    </div>
+    </>,
   );
 }
 

@@ -9,6 +9,9 @@ import {
   isIcebreakerLearner,
 } from '@/lib/server/icebreaker';
 import { IcebreakerVisit } from './IcebreakerVisit';
+import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
+import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
+import { ClassicHomePage } from '@/app/classic-home';
 
 export async function LearnerEntry({
   searchParams,
@@ -32,12 +35,18 @@ export async function LearnerEntry({
   const course =
     courseId && state && !state.completed ? await getIcebreakerCourse(owner, courseId) : null;
   const showOnboarding = !!state && !state.completed && (!courseId || !!course?.hook);
+  let workspaceSurface: ReactNode;
+  if (showOnboarding && classroomId) {
+    workspaceSurface = isWorkbenchEntryEnabled() ? <WorkspaceEntry /> : <ClassicHomePage />;
+  }
+
   return (
     <IcebreakerVisit
       key={JSON.stringify([owner.ownerId, entry])}
       entry={entry}
       state={showOnboarding ? state : null}
       course={course}
+      workspaceSurface={workspaceSurface}
     >
       {children}
     </IcebreakerVisit>

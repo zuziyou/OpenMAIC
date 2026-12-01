@@ -6,6 +6,7 @@ export interface IcebreakerGame extends IcebreakerHook {
   hints: string[];
   result: string;
   detail: string;
+  reactions: [right: string, wrong: string];
 }
 
 export const games: IcebreakerGame[] = [
@@ -21,6 +22,10 @@ export const games: IcebreakerGame[] = [
     result: '−8.1%',
     detail: '100 元 → 91.9 元',
     explanation: '旧债每年仍只付 3 元。想让它和新债一样有吸引力，今天的卖价就要降到约 91.9 元。',
+    reactions: [
+      '猜中了！为什么一年只差 1 元，今天的价格却差了 8 元？',
+      '想想接下来的十年。新债每年都多付一点，这些差额会累起来。',
+    ],
   },
   {
     id: 'duplicate-refund',
@@ -34,6 +39,10 @@ export const games: IcebreakerGame[] = [
     result: '12 次',
     detail: '1 笔订单 · 12 个请求',
     explanation: '没收到回音也可能已经成功。如果每次重试都当作新退款，同一笔钱就可能被退 12 次。',
+    reactions: [
+      '猜中了！给同一笔退款一个固定编号，就能认出哪些请求是重复的。',
+      '你只买了一次。问题出在每次重新发送时，系统又打了一次款。',
+    ],
   },
   {
     id: 'shorter-queue',
@@ -47,6 +56,10 @@ export const games: IcebreakerGame[] = [
     result: '4 分钟',
     detail: '左边 6 分钟 · 右边 4 分钟',
     explanation: '2 个人各办 3 分钟，一共是 6 分钟。4 个人各办 1 分钟，长队反而让你少等 2 分钟。',
+    reactions: [
+      '猜中了！你看到了每个人要办多久，人数只是线索之一。',
+      '短队看起来很诱人。把每个人要用的时间加起来，答案就翻过来了。',
+    ],
   },
   {
     id: 'game-frames',
@@ -61,5 +74,9 @@ export const games: IcebreakerGame[] = [
     detail: '30 帧/秒下，两帧的时间间隔',
     explanation:
       '每秒 30 帧时，每两帧约隔 33 毫秒。看电影不用等按键反馈，玩游戏却能感觉到按键和动作之间的延迟。',
+    reactions: [
+      '猜中了！一旦要亲手控制，你就会对等待格外敏感。',
+      '把手放到按钮上再想想。影响手感的，还有按下去和看到动作之间的时间。',
+    ],
   },
 ];

@@ -61,6 +61,7 @@ import {
   useState,
 } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useFirstVisitHome } from '@/lib/icebreaker/home-context';
 import { toast } from 'sonner';
 // The workspace's visual layer. Imported HERE rather than from `globals.css`
 // so it lands in this route's CSS chunk only — `/` must not receive it.
@@ -215,12 +216,22 @@ function syncAttachedSessionTitle(sessionId: string, title: string | null): void
  */
 export function WorkspaceShell() {
   const searchParams = useSearchParams();
+  const firstVisit = useFirstVisitHome();
   const [initialPanes] = useState(() => readWorkspacePanes(searchParams));
-  return <WorkspaceShellController initialPanes={initialPanes} />;
+  const deferDeepLink =
+    firstVisit && (initialPanes.sessionId || initialPanes.courseId || initialPanes.view);
+  return (
+    <WorkspaceShellController
+      key={deferDeepLink ? 'first-visit' : 'workspace'}
+      initialPanes={deferDeepLink ? { sessionId: null, courseId: null } : initialPanes}
+    />
+  );
 }
 
 function WorkspaceShellController({ initialPanes }: { readonly initialPanes: WorkspacePanes }) {
   const { t } = useI18n();
+  const firstVisit = useFirstVisitHome();
+  const immersive = firstVisit?.immersive === true;
   const navigation = useWorkspacePaneNavigation(initialPanes);
 
   // Discover-only: course management lives in the navigation tree.
@@ -848,6 +859,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
   /** The phone's navigation sheet (`WorkspaceMobileDrawer`): the rail, below `md`. */
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   useEffect(() => {
+    if (immersive) return;
     const mac = isMacPlatform();
     const onKeyDown = (event: KeyboardEvent) => {
       // An editor inside the page that binds the chord itself keeps it.
@@ -857,7 +869,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [immersive]);
   /**
    * A material picked in the search: the knowledge base opens on it. The key
    * makes picking the same file twice locate it twice.
@@ -1075,7 +1087,10 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
   const accessGateOpen = useAccessCodeGateOpen();
   const [tourRunning, setTourRunning] = useState(false);
   const showTour =
-    accessGateOpen && tourPending && (tourRunning || (render.home && tourFits && guideSettled));
+    !firstVisit &&
+    accessGateOpen &&
+    tourPending &&
+    (tourRunning || (render.home && tourFits && guideSettled));
   const currentTourSteps = useMemo(
     () => TOUR_STEPS.filter((step) => !step.needsGuide || !!guideCourseId),
     [guideCourseId],
@@ -1190,6 +1205,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
     startNewConversationRef.current = startNewConversation;
   });
   useEffect(() => {
+    if (immersive) return;
     const mac = isMacPlatform();
     const onKeyDown = (event: KeyboardEvent) => {
       // An editor inside the page that binds the chord itself keeps it.
@@ -1200,7 +1216,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [immersive]);
 
   /**
    * The knowledge base page's "chat with this material": a new conversation
@@ -2019,7 +2035,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
         } as CSSProperties
       }
     >
-      {classroomOpen && playbackOn ? null : (
+      {immersive || (classroomOpen && playbackOn) ? null : (
         <>
           <WorkspaceMobileBar
             isHome={render.home}
@@ -2108,7 +2124,7 @@ function WorkspaceShellController({ initialPanes }: { readonly initialPanes: Wor
           />
         ) : null}
 
-        {classroomOpen && playbackOn ? null : (
+        {immersive || (classroomOpen && playbackOn) ? null : (
           <WorkspaceRail
             sessions={visibleSessions}
             sessionState={sessionState}

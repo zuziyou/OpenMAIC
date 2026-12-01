@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement, type ReactElement } from 'react';
 import { LearnerEntry } from '@/components/icebreaker/LearnerEntry';
+import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
 import type { EntryQuery } from '@/lib/icebreaker/entry';
 
 const mocks = vi.hoisted(() => ({
@@ -71,6 +72,7 @@ describe('first-visit entry routing', () => {
     expect(mocks.course).toHaveBeenCalledWith(principal, 'finance');
     expect(result.props).toMatchObject({
       course,
+      workspaceSurface: expect.objectContaining({ type: WorkspaceEntry }),
       children: destination,
       entry: { entryType: 'course', teacherAssigned: true },
     });
