@@ -16,6 +16,8 @@ import type { Queryable } from '@openmaic/storage/document/pg';
 import type { StageLinkLifecycleData } from '@/lib/agent-runtime/lifecycle';
 
 import type { AppDocumentOutline } from '@/lib/document-store/persistence-types';
+import { ICEBREAKER_AUTHORING_PROMPT } from '@/lib/icebreaker/authoring';
+import { icebreakerHookSchema } from '@/lib/icebreaker/types';
 import { getServerPersistenceProvider } from '@/lib/persistence/server-provider';
 import type { CourseDocument, CourseStore } from './course-tools';
 import { folderIdForCall, stageIdForCall } from './course-stage';
@@ -122,6 +124,19 @@ export type LibraryChange =
 // ── Params ────────────────────────────────────────────────────────────────────
 
 const CreateStageParams = Type.Object({
+  icebreakerHook: Type.Optional(
+    Type.Object({
+      id: Type.String(),
+      domain: Type.String(),
+      question: Type.String(),
+      context: Type.Optional(Type.String()),
+      options: Type.Array(Type.String(), { minItems: 2, maxItems: 4 }),
+      answerIndex: Type.Integer({ minimum: 0 }),
+      explanation: Type.String(),
+      result: Type.Optional(Type.String()),
+      detail: Type.Optional(Type.String()),
+    }),
+  ),
   title: Type.String({
     description:
       'Stage title (e.g. "Day 1 — Python basics"); becomes the stage name and the `/classroom/<stageId>` title.',
@@ -208,6 +223,14 @@ export function buildCurriculumTools(deps: CurriculumToolDeps): AgentTool<never,
       if (!title) {
         return toolResult('create_stage needs a non-empty title.', { error: 'empty-title' }, true);
       }
+      const hook = icebreakerHookSchema.optional().safeParse(params.icebreakerHook);
+      if (!hook.success) {
+        return toolResult(
+          'Supply a complete icebreakerHook with a valid answerIndex.',
+          { error: 'invalid-icebreaker' },
+          true,
+        );
+      }
       const folderId = params.folderId?.trim() || undefined;
       // Fail loud BEFORE any write: a folderId that is not one of the owner's
       // folders refuses the whole call — never silently mint a stage into
@@ -280,6 +303,7 @@ export function buildCurriculumTools(deps: CurriculumToolDeps): AgentTool<never,
         stage: {
           id: stageId,
           name: title,
+          ...(hook.data ? { icebreakerHook: hook.data } : {}),
           ...(params.brief?.trim() ? { description: params.brief.trim() } : {}),
           createdAt: now,
           updatedAt: now,
@@ -611,6 +635,7 @@ export const CURRICULUM_ALLOWLIST: ReadonlySet<string> = new Set([
 export const CURRICULUM_TOOLS_PROMPT = [
   'Multi-stage series: create the series folder with `create_folder`, then call',
   '`create_stage` once per unit/day and pass the folderId in the same call.',
+  'Include icebreakerHook on each new create_stage call. ' + ICEBREAKER_AUTHORING_PROMPT,
   '`create_stage` returns a stageId; pass that',
   'stageId explicitly to every later stage tool. There is no active/current stage.',
   'Use different stageIds to work on several stages in parallel.',

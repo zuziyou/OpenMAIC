@@ -32,7 +32,7 @@ const RUNTIME: Env = {
 
 function rendersWorkspace(env: Env): boolean {
   for (const [name, value] of Object.entries(env)) process.env[name] = value;
-  const home = HomePage() as ReactElement;
+  const home = HomePage({ searchParams: Promise.resolve({}) }).props.children as ReactElement;
   if (home.type === ClassicHomePage) return false;
   expect(home.type).toBe(WorkspaceEntry);
   return true;

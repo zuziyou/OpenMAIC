@@ -33,11 +33,16 @@
 import { redirect } from 'next/navigation';
 import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
+import { LearnerEntry } from '@/components/icebreaker/LearnerEntry';
+import type { EntryQuery } from '@/lib/icebreaker/entry';
 
 export const dynamic = 'force-dynamic';
 
-export default function WorkspacePage() {
+export default function WorkspacePage({ searchParams }: { searchParams: Promise<EntryQuery> }) {
   if (!isWorkbenchEntryEnabled()) redirect('/');
-
-  return <WorkspaceEntry />;
+  return (
+    <LearnerEntry searchParams={searchParams}>
+      <WorkspaceEntry />
+    </LearnerEntry>
+  );
 }

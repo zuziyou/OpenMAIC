@@ -20,9 +20,13 @@
 import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
 import { ClassicHomePage } from './classic-home';
+import { LearnerEntry } from '@/components/icebreaker/LearnerEntry';
+import type { EntryQuery } from '@/lib/icebreaker/entry';
 
-export default function Page() {
-  if (!isWorkbenchEntryEnabled()) return <ClassicHomePage />;
-
-  return <WorkspaceEntry />;
+export default function Page({ searchParams }: { searchParams: Promise<EntryQuery> }) {
+  return (
+    <LearnerEntry searchParams={searchParams}>
+      {isWorkbenchEntryEnabled() ? <WorkspaceEntry /> : <ClassicHomePage />}
+    </LearnerEntry>
+  );
 }

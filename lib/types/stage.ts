@@ -10,11 +10,13 @@
 // `Scene<Action, AppSceneContent>`, so existing `import { Scene }` callers keep
 // the same semantics (actions are `Action[]`, content spans all four kinds).
 import type {
+  Stage as DslStage,
   InteractiveContent as DslInteractiveContent,
   PBLContent as DslPBLContent,
   Scene as DslScene,
   SceneContent as DslSceneContent,
 } from '@openmaic/dsl';
+import type { IcebreakerHook } from '@/lib/icebreaker/types';
 import type { Action } from '@/lib/types/action';
 import type { WidgetConfig } from '@/lib/types/widgets';
 import type { PBLProjectConfig } from '@/lib/pbl/legacy/read';
@@ -28,12 +30,14 @@ export type {
   VideoManifest,
   GeneratedAgentConfig,
   MultiAgentConfig,
-  Stage,
   SlideContent,
   QuizOption,
   QuizQuestion,
   QuizContent,
 } from '@openmaic/dsl';
+
+/** The optional first-visit activity authored for this course. */
+export type Stage = DslStage & { icebreakerHook?: IcebreakerHook };
 
 // The two discriminant guards are runtime functions, so they must be value
 // re-exported — a bare `export type {}` erases them and leaves the import as

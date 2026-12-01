@@ -6,6 +6,7 @@
  */
 
 import type { ActionType } from './action';
+import type { IcebreakerHook } from '@/lib/icebreaker/types';
 import type { MediaGenerationRequest } from '@/lib/media/types';
 
 // ==================== PDF Image Types ====================
@@ -150,6 +151,8 @@ export interface WidgetOutline {
  * Gives AI more freedom, only requiring intent description and key points
  */
 export interface SceneOutline {
+  /** On the first outline only: an authored opener for learners arriving via a course link. */
+  icebreakerHook?: IcebreakerHook;
   id: string;
   type: 'slide' | 'quiz' | 'interactive' | 'pbl';
   title: string;

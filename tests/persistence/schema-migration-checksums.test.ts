@@ -418,6 +418,13 @@ const SHIPPED: readonly (readonly [
     '7474a8e5b2a047c8bbfd29af4c92ac04f3814cd910a57b1d6c9b4cdbb082fe0d',
   ],
   [
+    'learner-icebreaker',
+    1,
+    'first-visit-profile-and-events',
+    true,
+    'a2ca100d84d73e30ca486df0ccff3d7ae38ad2420ff11f561c7d7daceb9b1402',
+  ],
+  [
     'render-jobs',
     1,
     'baseline',

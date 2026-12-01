@@ -958,10 +958,12 @@ async function executeClaimedRun(
       result = await presets(selected.length > 0 ? selected : DEFAULT_PRESET_AGENT_IDS);
     }
     const now = Date.now();
+    const icebreakerHook = outlines.find((outline) => outline.icebreakerHook)?.icebreakerHook;
     const stage: Stage = {
       id: output<MaterialOutput>('material-analysis')?.stageId ?? generateClassroomId(),
       name,
       description: '',
+      ...(icebreakerHook ? { icebreakerHook } : {}),
       style: 'professional',
       createdAt: now,
       updatedAt: now,
