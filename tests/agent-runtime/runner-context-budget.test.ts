@@ -574,8 +574,8 @@ describe('runner context budget block', () => {
     const tree = await seedTree(conversation(2, 50));
     const meta = makeMeta();
     const store = makeStore(meta);
-    mocks.buildAgent.mockImplementation(() => ({
-      ...makePiLikeAgent({}, { views: [] }),
+    mocks.buildAgent.mockImplementation((options: BuildAgentOptions) => ({
+      ...makePiLikeAgent(options, { views: [] }),
       prompt: async () => {
         throw new Error('unused');
       },
