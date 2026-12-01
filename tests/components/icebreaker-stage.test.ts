@@ -20,6 +20,8 @@ beforeEach(() => {
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
   props = {
+    showSummary: false,
+    continuation: createElement('p', null, '继续进入'),
     onSelect: vi.fn(),
     onReveal: vi.fn(),
     onSkip: vi.fn(),
@@ -61,7 +63,7 @@ it('shows finance first, records a choice immediately, and skips from the questi
 });
 
 it.each([true, false])(
-  'reveals the actual course hook and its answer (correct=%s)',
+  'reveals the actual course hook with the matching reaction (correct=%s)',
   async (right) => {
     const hook = {
       id: 'course-first',
@@ -88,6 +90,37 @@ it.each([true, false])(
     expect(container.querySelector('article')?.textContent).toContain(hook.explanation);
     expect(container.querySelector('article h1')?.textContent).toBe(hook.result);
     expect(container.querySelector('article')?.textContent).toContain(hook.detail);
+    expect(container.querySelector('footer')?.textContent).toContain(right ? '猜中了' : '意外');
+    await act(async () => {
+      vi.advanceTimersByTime(2399);
+    });
+    expect(props.onContinue).not.toHaveBeenCalled();
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(props.onContinue).toHaveBeenCalledTimes(1);
+  },
+);
+
+it.each(['继续', '先不玩了'])(
+  'cancels auto-continue after tapping %s on the reveal',
+  async (action) => {
+    await render();
+    await click(games[0].domain);
+    await click(games[0].options[1]);
+    const card = container.querySelector('article');
+    expect(card).toBeTruthy();
+    await click(action);
+    await act(async () => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(props.onContinue).toHaveBeenCalledTimes(action === '继续' ? 1 : 0);
+    expect(props.onSkip).toHaveBeenCalledTimes(action === '先不玩了' ? 1 : 0);
+    await render({ showSummary: true });
+    expect(container.querySelector('article')).toBe(card);
+    expect(card?.querySelector('h1')?.textContent).toBe(games[0].result);
+    expect(container.querySelector('[data-stage-content]')?.firstElementChild).toBe(card);
+    expect(container.textContent).toContain('继续进入');
   },
 );
 
@@ -96,5 +129,6 @@ it('skips directly from the four cards without recording a domain or fabricating
   await click('先不玩了');
   expect(props.onSkip).toHaveBeenCalledExactlyOnceWith(null);
   expect(props.onSelect).not.toHaveBeenCalled();
+  await render({ showSummary: true });
   expect(container.querySelector('article')).toBeNull();
 });

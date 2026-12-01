@@ -30,6 +30,7 @@
 import { useEffect, useState } from 'react';
 import { Github, Star } from 'lucide-react';
 import { useI18n } from '@/lib/hooks/use-i18n';
+import { useFirstVisitHome } from '@/lib/icebreaker/home-context';
 import { useWorkbenchShellExtensions } from '@/lib/workbench/shell-extensions';
 import { PROJECT_GITHUB_URL } from '@/lib/workbench/shell-links';
 import { GITHUB_STARS_ENDPOINT, formatStarCount } from '@/lib/workbench/github-stars';
@@ -68,6 +69,22 @@ export function WorkspaceHome({
   const brand = useBrand();
   const isDesktop = useIsDesktop();
   const { homeSection } = useWorkbenchShellExtensions();
+  const firstVisit = useFirstVisitHome();
+  if (firstVisit) {
+    return (
+      <main
+        data-testid="pro-workspace-home"
+        aria-label={t('workspace.homeAria')}
+        className={
+          firstVisit.immersive
+            ? 'fixed inset-0 z-50 overflow-y-auto'
+            : 'ws-canvas relative min-w-0 flex-1 overflow-y-auto'
+        }
+      >
+        {firstVisit.content}
+      </main>
+    );
+  }
 
   return (
     <main
