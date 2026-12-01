@@ -29,6 +29,7 @@ import {
 } from '@/lib/server/identity/registry';
 import {
   InvalidOwnerCredentialError,
+  readPageOwner,
   requireContextOwner,
   resolveRequestOwner,
 } from '@/lib/server/identity/resolve';
@@ -75,6 +76,34 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   resetOwnerAuthenticationForTests();
+});
+
+describe('readPageOwner', () => {
+  it('reads a signed-in owner and skips the anonymous fallback on a page', async () => {
+    configureOwnerAuthentication({ methods: [headerMethod('bearer', 'authorization')] });
+    const headers = new Headers({ authorization: 'learner-a' });
+    expect(await readPageOwner(headers)).toMatchObject({ ownerId: 'bearer:learner-a' });
+    expect(await readPageOwner(new Headers({ authorization: 'bad' }))).toBeNull();
+    expect(await readPageOwner(new Headers())).toBeNull();
+    expect(await readPageOwner(new Headers({ cookie: ANON_COOKIE }))).toBeNull();
+    expect(mocks.cookieSet).not.toHaveBeenCalled();
+  });
+
+  it('refuses a principal that requires a response cookie to establish', async () => {
+    configureOwnerAuthentication({
+      methods: [
+        {
+          name: 'issuing-host',
+          authenticate: async () => ({
+            status: 'authenticated',
+            principal: userPrincipal('new-account'),
+            setCookies: ['host_session=new; HttpOnly'],
+          }),
+        },
+      ],
+    });
+    expect(await readPageOwner(new Headers())).toBeNull();
+  });
 });
 
 describe('configureOwnerAuthentication', () => {
