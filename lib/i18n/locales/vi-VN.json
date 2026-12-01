@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "Đã tắt chức năng tạo"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "Quyền riêng tư",
+      "title": "Những điều bạn đồng hành học tập biết về tôi",
+      "about": "Về bạn",
+      "goal": "Mục tiêu hiện tại",
+      "interest": "Lĩnh vực quan tâm",
+      "nickname": "Tên muốn được gọi",
+      "unset": "Chưa cung cấp",
+      "edit": "Sửa mục tiêu hiện tại",
+      "forget": "Quên mục tiêu hiện tại",
+      "save": "Lưu",
+      "loadError": "Không thể tải hồ sơ học tập.",
+      "saveError": "Không thể lưu thay đổi. Vui lòng thử lại."
+    },
     "title": "Cài đặt",
     "description": "Thiết lập ứng dụng",
     "language": "Ngôn ngữ",

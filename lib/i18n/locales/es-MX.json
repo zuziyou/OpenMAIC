@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "Generación desactivada"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "Privacidad",
+      "title": "Lo que mi compañero de estudio sabe de mí",
+      "about": "Acerca de ti",
+      "goal": "Objetivo actual",
+      "interest": "Área de interés",
+      "nickname": "Nombre preferido",
+      "unset": "Sin especificar",
+      "edit": "Editar el objetivo actual",
+      "forget": "Olvidar el objetivo actual",
+      "save": "Guardar",
+      "loadError": "No se pudo cargar tu perfil de aprendizaje.",
+      "saveError": "No se guardaron los cambios. Inténtalo de nuevo."
+    },
     "title": "Configuración",
     "description": "Configura los ajustes de la aplicación",
     "language": "Idioma",

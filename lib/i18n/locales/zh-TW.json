@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "生成已停用"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "隱私",
+      "title": "同桌對我的了解",
+      "about": "關於你",
+      "goal": "目前目標",
+      "interest": "興趣方向",
+      "nickname": "稱呼",
+      "unset": "未填寫",
+      "edit": "修改目前目標",
+      "forget": "忘掉目前目標",
+      "save": "儲存",
+      "loadError": "暫時無法讀取學習檔案。",
+      "saveError": "儲存失敗，請重試。"
+    },
     "title": "設定",
     "description": "設定應用程式設定",
     "language": "語言",

@@ -1,9 +1,15 @@
-import { icebreakerEventSchema } from '@/lib/icebreaker/types';
+import {
+  icebreakerEventSchema,
+  icebreakerProfileSchema,
+  learnerGoalPatchSchema,
+} from '@/lib/icebreaker/types';
 import {
   getIcebreakerCourse,
   getIcebreakerState,
   isIcebreakerLearner,
   recordIcebreakerEvent,
+  saveIcebreakerProfile,
+  updateLearnerGoal,
 } from '@/lib/server/icebreaker';
 import { withRequestOwner } from '@/lib/server/identity/with-owner';
 import { capBodyStream } from '@/lib/server/capped-stream';
@@ -23,7 +29,7 @@ export function GET(request: Request) {
   });
 }
 
-export function POST(request: Request) {
+async function writeProfileOrEvent(request: Request) {
   return withRequestOwner(request, async (owner, headers) => {
     if (!isIcebreakerLearner(owner)) return new Response(null, { status: 403, headers });
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
@@ -32,9 +38,22 @@ export function POST(request: Request) {
     const capped = capBodyStream(request.body, 8192);
     const body: unknown = await new Response(capped.stream).json().catch(() => null);
     if (capped.exceeded()) return new Response(null, { status: 413, headers });
-    const event = icebreakerEventSchema.safeParse(body);
-    if (!event.success) return new Response(null, { status: 400, headers });
-    await recordIcebreakerEvent(owner.ownerId, event.data);
+    if (request.method === 'PATCH') {
+      const patch = learnerGoalPatchSchema.safeParse(body);
+      if (!patch.success) return new Response(null, { status: 400, headers });
+      await updateLearnerGoal(owner.ownerId, patch.data.goal);
+      return Response.json(patch.data, { headers });
+    }
+    const profile = icebreakerProfileSchema.safeParse(body);
+    if (profile.success) {
+      await saveIcebreakerProfile(owner.ownerId, profile.data);
+    } else {
+      const event = icebreakerEventSchema.safeParse(body);
+      if (!event.success) return new Response(null, { status: 400, headers });
+      await recordIcebreakerEvent(owner.ownerId, event.data);
+    }
     return new Response(null, { status: 204, headers });
   });
 }
+
+export { writeProfileOrEvent as PATCH, writeProfileOrEvent as POST };

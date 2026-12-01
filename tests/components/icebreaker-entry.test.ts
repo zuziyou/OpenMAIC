@@ -26,7 +26,10 @@ vi.mock('@/components/icebreaker/IcebreakerVisit', () => ({ IcebreakerVisit: () 
 const destination = createElement('main', null, 'Destination');
 const fresh = {
   completed: false,
+  profiled: false,
   interestDomain: null,
+  goal: null,
+  nickname: null,
 };
 const principal = { ownerId: 'learner-a' };
 const visit = async (query: EntryQuery = {}, classroomId?: string) =>
@@ -54,7 +57,7 @@ describe('first-visit entry routing', () => {
       children: destination,
       entry: { entryType: 'home' },
     });
-    mocks.state.mockResolvedValue({ ...fresh, completed: true });
+    mocks.state.mockResolvedValue({ ...fresh, profiled: true, completed: true });
     expect((await visit()).props.children).toBe(destination);
   });
 
@@ -72,8 +75,7 @@ describe('first-visit entry routing', () => {
     expect(mocks.course).toHaveBeenCalledWith(principal, 'finance');
     expect(result.props).toMatchObject({
       course,
-      workspaceSurface: expect.objectContaining({ type: WorkspaceEntry }),
-      children: destination,
+      children: expect.objectContaining({ type: WorkspaceEntry }),
       entry: { entryType: 'course', teacherAssigned: true },
     });
     mocks.course.mockResolvedValue(null);

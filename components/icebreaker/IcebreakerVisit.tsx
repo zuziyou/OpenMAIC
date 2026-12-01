@@ -5,10 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { FirstVisitHomeContext } from '@/lib/icebreaker/home-context';
 import type { IcebreakerEntry } from '@/lib/icebreaker/entry';
-import type { IcebreakerCourse, IcebreakerEvent, IcebreakerState } from '@/lib/icebreaker/types';
+import type {
+  IcebreakerCourse,
+  IcebreakerEvent,
+  IcebreakerProfile,
+  IcebreakerState,
+} from '@/lib/icebreaker/types';
 import { IcebreakerStage } from './IcebreakerStage';
+import { LearnerProfile } from './LearnerProfile';
 
-function postRecord(body: IcebreakerEvent) {
+function postRecord(body: IcebreakerEvent | IcebreakerProfile) {
   return fetch('/api/icebreaker', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -22,23 +28,21 @@ export function IcebreakerVisit({
   state,
   course,
   children,
-  workspaceSurface,
 }: {
   entry: IcebreakerEntry;
   state: IcebreakerState | null;
   course: IcebreakerCourse | null;
   children: ReactNode;
-  workspaceSurface?: ReactNode;
 }) {
   const router = useRouter();
-  const [finished, setFinished] = useState(false);
-  const [summary, setSummary] = useState(false);
+  const [profile, setProfile] = useState(!!(state?.completed || (course && !course.hook)));
   const [interest, setInterest] = useState(state?.interestDomain ?? null);
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
   const session = useRef<{ id: string; start: number } | null>(null);
-  const queue = useRef<IcebreakerEvent[]>([]);
+  const queue = useRef<(IcebreakerEvent | IcebreakerProfile)[]>([]);
   const sending = useRef(false);
-  const submitted = useRef(false);
+  const finished = useRef(false);
   const courseReturnPath = useRef<string | null>(null);
 
   const flush = useCallback(async () => {
@@ -50,6 +54,12 @@ export function IcebreakerVisit({
         const response = await postRecord(body);
         if (!response.ok) throw new Error('Save failed');
         queue.current.shift();
+        if (body.type === 'profile') {
+          const target = courseReturnPath.current;
+          if (target && target !== location.pathname + location.search + location.hash)
+            router.replace(target);
+          else router.refresh();
+        }
       }
       setFailed(false);
     } catch {
@@ -57,7 +67,7 @@ export function IcebreakerVisit({
     } finally {
       sending.current = false;
     }
-  }, []);
+  }, [router]);
 
   const record = useCallback(
     (type: IcebreakerEvent['type'], domain: string | null) => {
@@ -102,47 +112,45 @@ export function IcebreakerVisit({
     return () => window.removeEventListener('pagehide', sendPending);
   }, []);
 
-  function returnToDestination() {
-    setFinished(true);
-    const target = courseReturnPath.current;
-    if (target && target !== location.pathname + location.search + location.hash)
-      router.replace(target);
-  }
-
-  function finish(type: 'skip' | 'complete', domain: string | null) {
-    if (submitted.current) return;
-    submitted.current = true;
+  function toProfile(type: 'skip' | 'complete', domain: string | null) {
+    if (finished.current) return;
+    finished.current = true;
     record(type, domain);
-    if (type === 'complete') setSummary(true);
-    else returnToDestination();
+    setProfile(true);
   }
 
-  const content =
-    state && !finished ? (
-      <IcebreakerStage
-        course={course?.hook ? { name: course.name, hook: course.hook } : undefined}
-        onSelect={(domain) => {
-          setInterest(domain);
-          record('select', domain);
-        }}
-        onReveal={(domain) => record('reveal', domain)}
-        onSkip={(domain) => finish('skip', domain)}
-        onContinue={() => finish('complete', course?.hook?.domain ?? interest)}
-        showSummary={summary}
-        continuation={
-          <button
-            type="button"
-            className="mt-5 self-start rounded-xl bg-primary px-5 py-3 text-primary-foreground"
-            onClick={returnToDestination}
-          >
-            继续
-          </button>
-        }
-      />
-    ) : null;
+  const firstVisit = state
+    ? {
+        immersive: !profile,
+        content: (
+          <IcebreakerStage
+            course={course?.hook ? { name: course.name, hook: course.hook } : undefined}
+            showProfile={profile}
+            onSelect={(domain) => {
+              setInterest(domain);
+              record('select', domain);
+            }}
+            onReveal={(domain) => record('reveal', domain)}
+            onSkip={(domain) => toProfile('skip', domain)}
+            onContinue={() => toProfile('complete', course?.hook?.domain ?? interest)}
+            profile={
+              <LearnerProfile
+                initialInterest={interest}
+                saving={saving}
+                onSave={(answers) => {
+                  setSaving(true);
+                  queue.current.push(answers);
+                  void flush();
+                }}
+              />
+            }
+          />
+        ),
+      }
+    : null;
   return (
-    <FirstVisitHomeContext.Provider value={content ? { immersive: !summary, content } : null}>
-      {content ? (workspaceSurface ?? children) : children}
+    <FirstVisitHomeContext.Provider value={firstVisit}>
+      {children}
       {failed && (
         <div
           role="alert"

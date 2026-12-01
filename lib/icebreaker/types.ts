@@ -44,8 +44,22 @@ export const icebreakerEventSchema = z
   .refine((event) => event.type !== 'select' || Boolean(event.domain), { path: ['domain'] });
 
 export type IcebreakerEvent = z.infer<typeof icebreakerEventSchema>;
+export const icebreakerProfileSchema = z.object({
+  type: z.literal('profile'),
+  goal: text(300).nullish(),
+  interestDomain: text(80).nullish(),
+  nickname: text(80).nullish(),
+});
+export type IcebreakerProfile = z.infer<typeof icebreakerProfileSchema>;
+export const learnerGoalPatchSchema = icebreakerProfileSchema
+  .pick({ goal: true })
+  .required()
+  .strict();
 
 export interface IcebreakerState {
   completed: boolean;
+  profiled: boolean;
+  goal: string | null;
   interestDomain: string | null;
+  nickname: string | null;
 }

@@ -6,9 +6,11 @@ import { WorkbenchShellExtensionsProvider } from '@/lib/workbench/shell-extensio
 
 export function XinzhiWorkbenchProvider({
   username,
+  hasLearnerProfile,
   children,
 }: {
   username?: string;
+  hasLearnerProfile: boolean;
   children: ReactNode;
 }) {
   const logoutForm = useRef<HTMLFormElement>(null);
@@ -27,6 +29,7 @@ export function XinzhiWorkbenchProvider({
               identity: {
                 signedIn: true,
                 name: username,
+                hasLearnerProfile,
                 onSignOut: () => logoutForm.current?.requestSubmit(),
               },
               accountSummary: model?.status === 'assigned' ? model.modelId : undefined,

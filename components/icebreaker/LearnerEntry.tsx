@@ -33,11 +33,11 @@ export async function LearnerEntry({
   const deepLink = entry.entryType === 'reminder' || entry.entryType === 'weekly';
   const state = deepLink ? null : await getIcebreakerState(owner.ownerId);
   const course =
-    courseId && state && !state.completed ? await getIcebreakerCourse(owner, courseId) : null;
-  const showOnboarding = !!state && !state.completed && (!courseId || !!course?.hook);
-  let workspaceSurface: ReactNode;
+    courseId && state && !state.profiled ? await getIcebreakerCourse(owner, courseId) : null;
+  const showOnboarding = !!state && !state.profiled && (!courseId || !!course);
+  let surface = children;
   if (showOnboarding && classroomId) {
-    workspaceSurface = isWorkbenchEntryEnabled() ? <WorkspaceEntry /> : <ClassicHomePage />;
+    surface = isWorkbenchEntryEnabled() ? <WorkspaceEntry /> : <ClassicHomePage />;
   }
 
   return (
@@ -46,9 +46,8 @@ export async function LearnerEntry({
       entry={entry}
       state={showOnboarding ? state : null}
       course={course}
-      workspaceSurface={workspaceSurface}
     >
-      {children}
+      {surface}
     </IcebreakerVisit>
   );
 }

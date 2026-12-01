@@ -34,11 +34,11 @@ afterEach(async () => {
 
 async function enter() {
   function Home() {
-    return useFirstVisitHome()?.content ?? createElement('p', null, '目标页面');
+    return useFirstVisitHome()?.content ?? null;
   }
   const visit = {
     entry: icebreakerEntry({}),
-    state: { completed: false, interestDomain: null },
+    state: { completed: false, profiled: false, interestDomain: null, goal: null, nickname: null },
     course: null,
     children: createElement(Home),
   };
@@ -81,7 +81,7 @@ it('sends queued selection and skip with keepalive on pagehide while enter is st
   }
 });
 
-it('retries the same failed choice and restores the destination on skip', async () => {
+it('retries the same failed selection and refreshes after profile persistence', async () => {
   await enter();
   post.mockRejectedValueOnce(new TypeError('offline'));
   await click('商业金融');
@@ -93,6 +93,10 @@ it('retries the same failed choice and restores the destination on skip', async 
   expect(container.querySelector('[role="alert"]')).toBeNull();
 
   await click('先不玩了');
-  expect(records().at(-1)).toMatchObject({ type: 'skip', domain: '商业金融' });
-  expect(container.textContent).toContain('目标页面');
+  await click('跳过这句');
+  await click('跳过这句');
+  expect(router.refresh).not.toHaveBeenCalled();
+  await click('跳过这句');
+  expect(records().at(-1)).toMatchObject({ type: 'profile', interestDomain: '商业金融' });
+  expect(router.refresh).toHaveBeenCalledTimes(1);
 });
