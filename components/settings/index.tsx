@@ -3,7 +3,16 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { X, Settings, Boxes, CreditCard, GraduationCap, Sparkles, BarChart3 } from 'lucide-react';
+import {
+  X,
+  Settings,
+  Boxes,
+  CreditCard,
+  GraduationCap,
+  Sparkles,
+  BarChart3,
+  Shield,
+} from 'lucide-react';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useAgentRuntimeAvailable } from '@/lib/hooks/use-agent-runtime-available';
 import { settingsSections } from '@/lib/model-settings/shape';
@@ -24,6 +33,8 @@ import {
 } from './model-services';
 import { ServerSettingsGate } from './server-settings';
 import type { SettingsSection } from '@/lib/types/settings';
+import { useWorkbenchShellExtensions } from '@/lib/workbench/shell-extensions';
+import { LearnerPrivacySettings } from './learner-privacy-settings';
 
 export { SERVICE_TAB_LABELS, type ServiceTab } from './model-services';
 
@@ -34,6 +45,7 @@ interface SettingsDialogProps {
 }
 
 const NAV: { id: SettingsSection; icon: typeof Settings; label: string }[] = [
+  { id: 'privacy', icon: Shield, label: 'settings.learnerPrivacy.nav' },
   { id: 'token-plan', icon: CreditCard, label: 'settings.tokenPlan.nav' },
   { id: 'model-services', icon: Boxes, label: 'settings.modelServices.nav' },
   { id: 'course-models', icon: GraduationCap, label: 'settings.courseModels.nav' },
@@ -51,6 +63,7 @@ const NAV: { id: SettingsSection; icon: typeof Settings; label: string }[] = [
  */
 export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsDialogProps) {
   const { t } = useI18n();
+  const { identity } = useWorkbenchShellExtensions();
 
   // Navigation
   const [requestedSection, setActiveSection] = useState<SettingsSection>('token-plan');
@@ -83,8 +96,9 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
   const serviceTabs = sections
     ? SERVICE_TABS.filter((tab) => sections.modelServices.includes(TAB_CAPABILITY[tab]))
     : SERVICE_TABS;
-  const listed = (id: SettingsSection) =>
-    id === 'sandbox'
+  const listed = (id: SettingsSection) => {
+    if (id === 'privacy') return identity?.signedIn === true && identity.hasLearnerProfile === true;
+    return id === 'sandbox'
       ? sandboxSettingsAvailable
       : id === 'skills'
         ? skillsAvailable
@@ -93,6 +107,7 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
           : id === 'model-services'
             ? serviceTabs.length > 0
             : true;
+  };
   const nav = NAV.filter(({ id }) => listed(id));
   // A section that is not listed (asked for, or the default) lands on the first one.
   const activeSection = listed(requestedSection) ? requestedSection : nav[0].id;
@@ -180,6 +195,8 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
         return <h2 className="text-lg font-semibold">{t('sandbox.settings.title')}</h2>;
       case 'general':
         return <h2 className="text-lg font-semibold">{t('settings.systemSettings')}</h2>;
+      case 'privacy':
+        return <h2 className="text-lg font-semibold">{t('settings.learnerPrivacy.title')}</h2>;
       case 'skills':
         return (
           <>
@@ -272,6 +289,9 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
               )}
             >
               {activeSection === 'general' && <GeneralSettings />}
+              {open && activeSection === 'privacy' && (
+                <LearnerPrivacySettings key={identity?.name} />
+              )}
               {activeSection === 'sandbox' && <SandboxSettings />}
 
               {activeSection === 'skills' && <SkillSettings />}

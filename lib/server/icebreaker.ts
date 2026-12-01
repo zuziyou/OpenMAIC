@@ -2,6 +2,7 @@ import {
   icebreakerHookSchema,
   type IcebreakerCourse,
   type IcebreakerEvent,
+  type IcebreakerProfile,
   type IcebreakerState,
 } from '@/lib/icebreaker/types';
 import { getServerPersistenceProvider } from '@/lib/persistence/server-provider';
@@ -19,10 +20,18 @@ export function isIcebreakerLearner(owner: OwnerPrincipal): boolean {
 export async function getIcebreakerState(ownerId: string): Promise<IcebreakerState> {
   const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL ?? '');
   const result = await pool.query<IcebreakerState>(
-    'SELECT completed, interest_domain AS "interestDomain" FROM icebreaker_profiles WHERE owner_id = $1',
+    'SELECT completed, profiled, goal, interest_domain AS "interestDomain", nickname FROM icebreaker_profiles WHERE owner_id = $1',
     [ownerId],
   );
-  return result.rows[0] ?? { completed: false, interestDomain: null };
+  return (
+    result.rows[0] ?? {
+      completed: false,
+      profiled: false,
+      goal: null,
+      interestDomain: null,
+      nickname: null,
+    }
+  );
 }
 
 export async function getIcebreakerCourse(
@@ -55,7 +64,8 @@ export async function recordIcebreakerEvent(
        FROM recorded WHERE event_type IN ('select', 'skip', 'complete')
      ON CONFLICT (owner_id) DO UPDATE SET
        completed = profile.completed OR EXCLUDED.completed,
-       interest_domain = COALESCE(EXCLUDED.interest_domain, profile.interest_domain)`,
+       interest_domain = CASE WHEN profile.profiled THEN profile.interest_domain
+                              ELSE COALESCE(EXCLUDED.interest_domain, profile.interest_domain) END`,
     [
       ownerId,
       event.sessionId,
@@ -66,5 +76,41 @@ export async function recordIcebreakerEvent(
       event.domain ?? null,
       event.elapsedMs,
     ],
+  );
+}
+
+/** Finalize once; a delayed retry cannot overwrite a later settings change. */
+export async function saveIcebreakerProfile(
+  ownerId: string,
+  profile: IcebreakerProfile,
+): Promise<void> {
+  const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL ?? '');
+  await pool.query(
+    `INSERT INTO icebreaker_profiles AS current (owner_id, completed, profiled, goal, interest_domain, nickname)
+     VALUES ($1, TRUE, TRUE, $2, $3, $4)
+     ON CONFLICT (owner_id) DO UPDATE SET
+       completed = TRUE, profiled = TRUE,
+       goal = CASE WHEN $5 THEN EXCLUDED.goal ELSE current.goal END,
+       interest_domain = CASE WHEN $6 THEN EXCLUDED.interest_domain ELSE current.interest_domain END,
+       nickname = CASE WHEN $7 THEN EXCLUDED.nickname ELSE current.nickname END
+     WHERE NOT current.profiled`,
+    [
+      ownerId,
+      profile.goal ?? null,
+      profile.interestDomain ?? null,
+      profile.nickname ?? null,
+      profile.goal !== undefined,
+      profile.interestDomain !== undefined,
+      profile.nickname !== undefined,
+    ],
+  );
+}
+
+export async function updateLearnerGoal(ownerId: string, goal: string | null): Promise<void> {
+  const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL ?? '');
+  await pool.query(
+    `INSERT INTO icebreaker_profiles (owner_id, goal) VALUES ($1, $2)
+     ON CONFLICT (owner_id) DO UPDATE SET goal = EXCLUDED.goal`,
+    [ownerId, goal],
   );
 }

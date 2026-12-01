@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "Generierung deaktiviert"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "Datenschutz",
+      "title": "Was mein Lernpartner über mich weiß",
+      "about": "Über dich",
+      "goal": "Aktuelles Ziel",
+      "interest": "Interessengebiet",
+      "nickname": "Gewünschter Name",
+      "unset": "Keine Angabe",
+      "edit": "Aktuelles Ziel ändern",
+      "forget": "Aktuelles Ziel vergessen",
+      "save": "Speichern",
+      "loadError": "Dein Lernprofil konnte nicht geladen werden.",
+      "saveError": "Speichern fehlgeschlagen. Bitte versuche es erneut."
+    },
     "title": "Einstellungen",
     "description": "Anwendungseinstellungen konfigurieren",
     "language": "Sprache",

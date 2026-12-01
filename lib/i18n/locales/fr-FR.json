@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "Génération désactivée"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "Confidentialité",
+      "title": "Ce que mon partenaire d’étude sait de moi",
+      "about": "À votre sujet",
+      "goal": "Objectif actuel",
+      "interest": "Centre d’intérêt",
+      "nickname": "Nom préféré",
+      "unset": "Non renseigné",
+      "edit": "Modifier l’objectif actuel",
+      "forget": "Oublier l’objectif actuel",
+      "save": "Enregistrer",
+      "loadError": "Impossible de charger votre profil d’apprentissage.",
+      "saveError": "Échec de l’enregistrement. Veuillez réessayer."
+    },
     "title": "Paramètres",
     "description": "Configurer les paramètres de l’application",
     "language": "Langue",

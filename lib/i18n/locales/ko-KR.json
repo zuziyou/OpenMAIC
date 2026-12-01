@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "생성이 비활성화되었습니다"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "개인정보",
+      "title": "학습 파트너가 나에 대해 아는 것",
+      "about": "나에 대하여",
+      "goal": "현재 목표",
+      "interest": "관심 분야",
+      "nickname": "원하는 호칭",
+      "unset": "입력하지 않음",
+      "edit": "현재 목표 수정",
+      "forget": "현재 목표 지우기",
+      "save": "저장",
+      "loadError": "학습 프로필을 불러올 수 없습니다.",
+      "saveError": "저장하지 못했습니다. 다시 시도해 주세요."
+    },
     "title": "설정",
     "description": "앱 설정 구성",
     "language": "언어",

@@ -20,8 +20,8 @@ beforeEach(() => {
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
   props = {
-    showSummary: false,
-    continuation: createElement('p', null, '继续进入'),
+    showProfile: false,
+    profile: createElement('p', null, '来这儿主要为什么？'),
     onSelect: vi.fn(),
     onReveal: vi.fn(),
     onSkip: vi.fn(),
@@ -116,11 +116,11 @@ it.each(['继续', '先不玩了'])(
     });
     expect(props.onContinue).toHaveBeenCalledTimes(action === '继续' ? 1 : 0);
     expect(props.onSkip).toHaveBeenCalledTimes(action === '先不玩了' ? 1 : 0);
-    await render({ showSummary: true });
+    await render({ showProfile: true });
     expect(container.querySelector('article')).toBe(card);
     expect(card?.querySelector('h1')?.textContent).toBe(games[0].result);
     expect(container.querySelector('[data-stage-content]')?.firstElementChild).toBe(card);
-    expect(container.textContent).toContain('继续进入');
+    expect(container.textContent).toContain('来这儿主要为什么？');
   },
 );
 
@@ -129,6 +129,6 @@ it('skips directly from the four cards without recording a domain or fabricating
   await click('先不玩了');
   expect(props.onSkip).toHaveBeenCalledExactlyOnceWith(null);
   expect(props.onSelect).not.toHaveBeenCalled();
-  await render({ showSummary: true });
+  await render({ showProfile: true });
   expect(container.querySelector('article')).toBeNull();
 });

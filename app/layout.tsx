@@ -100,7 +100,10 @@ export default async function RootLayout({
             <I18nProvider initialLocale={locale} initialResources={resources}>
               {needsAppServices && <ModelSettingsInit />}
               {needsAppServices && <AgentRegistryInit />}
-              <XinzhiWorkbenchProvider username={account?.username}>
+              <XinzhiWorkbenchProvider
+                username={account?.username}
+                hasLearnerProfile={account?.role === 'learner'}
+              >
                 <AccessCodeGuard>{children}</AccessCodeGuard>
               </XinzhiWorkbenchProvider>
               <Toaster position="top-center" />

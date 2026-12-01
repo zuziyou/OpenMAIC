@@ -18,8 +18,8 @@ import styles from './icebreaker.module.css';
 
 interface IcebreakerStageProps {
   course?: { name: string; hook: IcebreakerHook };
-  showSummary: boolean;
-  continuation: ReactNode;
+  showProfile: boolean;
+  profile: ReactNode;
   onSelect: (domain: string) => void;
   onReveal: (domain: string, answerIndex: number) => void;
   onSkip: (domain: string | null) => void;
@@ -65,8 +65,8 @@ function ResultValue({ value }: { value: string }) {
 
 export function IcebreakerStage({
   course,
-  showSummary,
-  continuation,
+  showProfile,
+  profile,
   onSelect,
   onReveal,
   onSkip,
@@ -77,7 +77,7 @@ export function IcebreakerStage({
   const reducedMotion = useReducedMotion();
   const game = course?.hook ?? selected;
   const revealed = game !== null && guess !== null;
-  const phase = showSummary ? 'summary' : revealed ? 'reveal' : game ? 'question' : 'choose';
+  const phase = showProfile ? 'profile' : revealed ? 'reveal' : game ? 'question' : 'choose';
   const heading = useRef<HTMLHeadingElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const autoContinue = useEffectEvent(onContinue);
@@ -119,7 +119,7 @@ export function IcebreakerStage({
 
   return (
     <div className={styles.stage} data-phase={phase} data-testid="icebreaker">
-      {!showSummary && (
+      {!showProfile && (
         <header className={styles.header}>
           <span className={styles.brand}>
             <Image src={DEFAULT_BRAND.markSrc} alt="" width={30} height={30} unoptimized />
@@ -131,12 +131,7 @@ export function IcebreakerStage({
         </header>
       )}
 
-      <div
-        className={styles.main}
-        role={showSummary ? 'region' : 'main'}
-        aria-label={showSummary ? '同桌对话' : undefined}
-        data-stage-content
-      >
+      <div className={styles.main} role={showProfile ? undefined : 'main'} data-stage-content>
         {phase === 'choose' && (
           <>
             <div className={styles.intro}>
@@ -210,7 +205,7 @@ export function IcebreakerStage({
             aria-label="破冰结果"
           >
             <div className={styles.resultLabel}>
-              <span>{showSummary ? `同桌 · ${game.domain} · 刚才的破冰` : '揭晓'}</span>
+              <span>{showProfile ? `${game.domain} · 刚才的破冰` : '揭晓'}</span>
               <span className={styles.guess}>你猜：{game.options[guess]}</span>
             </div>
             <div className={styles.resultLine}>
@@ -223,14 +218,14 @@ export function IcebreakerStage({
                 tabIndex={-1}
                 aria-label={`答案是${result}`}
               >
-                {showSummary ? result : <ResultValue value={result} />}
+                {showProfile ? result : <ResultValue value={result} />}
               </h1>
               {game.detail && <span className={styles.detail}>{game.detail}</span>}
             </div>
             <p className={styles.explanation}>{game.explanation}</p>
           </motion.article>
         )}
-        {showSummary && continuation}
+        {showProfile && profile}
       </div>
 
       {phase === 'reveal' && (

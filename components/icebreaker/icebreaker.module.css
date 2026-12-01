@@ -1,4 +1,4 @@
-html:has(.stage:not([data-phase='summary'])) {
+html:has(.stage:not([data-phase='profile'])) {
   scrollbar-gutter: auto;
   overflow-y: auto;
   background: #12141b;
@@ -343,7 +343,7 @@ html:has(.stage:not([data-phase='summary'])) {
   font-weight: 600;
 }
 
-.stage[data-phase='summary'] {
+.stage[data-phase='profile'] {
   --paper: var(--app-canvas, #f2f1ee);
   --shell: var(--app-canvas, #f2f1ee);
   --surface: var(--card, white);
@@ -360,7 +360,7 @@ html:has(.stage:not([data-phase='summary'])) {
   background: transparent;
   color: var(--ink);
 }
-:global(.dark) .stage[data-phase='summary'] {
+:global(.dark) .stage[data-phase='profile'] {
   --paper: var(--app-canvas, #12141b);
   --shell: var(--app-canvas, #12141b);
   --secondary: var(--app-ink-soft, #c9ccd6);
@@ -368,7 +368,7 @@ html:has(.stage:not([data-phase='summary'])) {
   --indigo: var(--app-accent-ink, #afc0ff);
   --result-ink: #f2d9a6;
 }
-.stage[data-phase='summary'] .main {
+.stage[data-phase='profile'] .main {
   width: min(100%, 1180px);
   max-width: none;
   min-width: 0;
@@ -377,10 +377,135 @@ html:has(.stage:not([data-phase='summary'])) {
   gap: 0;
   justify-content: flex-start;
 }
-.stage[data-phase='summary'] .resultCard {
+.profileProgress {
+  order: -1;
+  width: 100%;
+  margin-bottom: 28px;
+}
+.progressTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.progressTitle h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+}
+.progressTitle .step {
+  color: var(--muted);
+}
+.profileProgress ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profileProgress li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+}
+.profileProgress li[aria-current='step'],
+.profileProgress li[data-done] {
+  border-color: var(--indigo);
+}
+.profileProgress li[aria-current='step'] {
+  color: var(--indigo);
+}
+.stepMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--chip-line);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.profileProgress li[aria-current='step'] .stepMark {
+  background: var(--indigo);
+  color: var(--surface);
+  border-color: transparent;
+}
+.profileProgress li[data-done] .stepMark {
+  color: var(--indigo);
+  background: var(--selected);
+  border-color: transparent;
+}
+.stepText {
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.stepText strong {
+  font-size: 14px;
+  font-weight: 550;
+  flex: none;
+}
+.stepText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.threadHeader {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 550;
+}
+.threadHeader .avatar {
+  width: 31px;
+  height: 31px;
+  color: var(--indigo);
+  background: var(--selected);
+}
+.activeQuestion {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(29px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.activeQuestion:focus {
+  outline: none;
+}
+.clearChoice {
+  min-height: 42px;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--indigo);
+  font-size: 13px;
+  cursor: pointer;
+}
+.clearChoice:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stage[data-phase='profile'] .resultCard,
+.dialogue {
   align-self: flex-start;
 }
-.stage[data-phase='summary'] .resultCard {
+.stage[data-phase='profile'] .resultCard {
   grid-template-areas: 'value meta' 'value explanation';
   grid-template-columns: minmax(136px, 28%) minmax(0, 1fr);
   align-items: center;
@@ -393,7 +518,7 @@ html:has(.stage:not([data-phase='summary'])) {
   background: var(--paper);
   color: var(--secondary);
 }
-.stage[data-phase='summary'] .resultLine {
+.stage[data-phase='profile'] .resultLine {
   grid-area: value;
   align-self: stretch;
   flex-direction: column;
@@ -403,37 +528,141 @@ html:has(.stage:not([data-phase='summary'])) {
   padding-right: 14px;
   border-right: 1px solid var(--line);
 }
-.stage[data-phase='summary'] .value,
-.stage[data-phase='summary'] .longValue {
+.stage[data-phase='profile'] .value,
+.stage[data-phase='profile'] .longValue {
   color: var(--result-ink);
   font-size: clamp(23px, 2.6vw, 34px);
 }
-.stage[data-phase='summary'] [data-short-metric] {
+.stage[data-phase='profile'] [data-short-metric] {
   white-space: nowrap;
 }
-.stage[data-phase='summary'] .longValue {
+.stage[data-phase='profile'] .resultCard ~ .dialogue {
+  margin-top: 30px;
+}
+.stage[data-phase='profile'] .longValue {
   font-size: 18px;
 }
-.stage[data-phase='summary'] .resultLabel {
+.stage[data-phase='profile'] .resultLabel {
   grid-area: meta;
   gap: 4px 10px;
 }
-.stage[data-phase='summary'] .resultLabel,
-.stage[data-phase='summary'] .detail {
+.stage[data-phase='profile'] .resultLabel,
+.stage[data-phase='profile'] .detail {
   font-size: 12px;
 }
-.stage[data-phase='summary'] .guess {
+.stage[data-phase='profile'] .guess {
   padding: 0;
   border: 0;
   color: var(--muted);
 }
-.stage[data-phase='summary'] .explanation {
+.stage[data-phase='profile'] .explanation {
   grid-area: explanation;
   font-size: 14px;
   line-height: 1.65;
 }
-.stage[data-phase='summary'] button:focus-visible {
+.dialogue {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  margin-top: 0;
+}
+.step {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.response {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.choices {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.response .chip {
+  flex: 1 1 112px;
+  min-height: 54px;
+  height: auto;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--chip-line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.response .chip:hover,
+.response .chip[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--indigo);
+  border-color: color-mix(in srgb, var(--indigo) 44%, var(--chip-line));
+}
+.response .replyInput {
+  width: min(100%, 400px);
+  height: 46px;
+  border: 1px solid var(--chip-line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding-inline: 16px;
+  color: var(--ink);
+}
+.responseActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.response .sendReply {
+  min-height: 44px;
+  border-radius: 999px;
+  padding-inline: 19px;
+  background: #2d4de0;
+  color: white;
+}
+.response .sendReply:hover {
+  background: #233ec2;
+}
+.response .skipReply {
+  min-height: 44px;
+  border-radius: 999px;
+  padding-inline: 13px;
+  color: var(--muted);
+}
+.response .skipReply:hover {
+  background: var(--shell);
+  color: var(--secondary);
+}
+.stage[data-phase='profile'] button:focus-visible,
+.replyInput:focus-visible {
   outline-color: var(--indigo);
+}
+.exchange {
+  display: grid;
+  gap: 7px;
+}
+.exchange > span {
+  justify-self: start;
+  padding: 8px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--shell);
+  font-size: 14px;
+  color: var(--secondary);
+}
+.exchange p {
+  justify-self: end;
+  max-width: min(90%, 420px);
+  margin: 0;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--selected);
+  padding: 8px 15px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 @media (hover: hover) {
@@ -462,8 +691,41 @@ html:has(.stage:not([data-phase='summary'])) {
 }
 
 @media (max-width: 760px) {
-  .stage[data-phase='summary'] .main {
+  .stage[data-phase='profile'] .main {
     padding: 18px 16px 32px;
+  }
+  .profileProgress {
+    margin-bottom: 18px;
+  }
+  .profileProgress ol {
+    gap: 7px;
+  }
+  .profileProgress li {
+    gap: 6px;
+  }
+  .stepText strong {
+    font-size: 13px;
+  }
+  .stepText small {
+    display: none;
+  }
+  .stepMark {
+    width: 21px;
+    height: 21px;
+    font-size: 11px;
+  }
+  .threadHeader .avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .stage[data-phase='profile'] .resultCard ~ .dialogue {
+    margin-top: 22px;
+  }
+  .dialogue {
+    gap: 16px;
+  }
+  .response .chip {
+    flex: 0 1 auto;
   }
 }
 
@@ -530,13 +792,13 @@ html:has(.stage:not([data-phase='summary'])) {
     padding: 10px 14px;
     font-size: 14px;
   }
-  .stage[data-phase='summary'] .resultCard {
+  .stage[data-phase='profile'] .resultCard {
     grid-template-areas: 'meta' 'value' 'explanation';
     grid-template-columns: 1fr;
     gap: 7px;
     padding: 12px 15px;
   }
-  .stage[data-phase='summary'] .resultLine {
+  .stage[data-phase='profile'] .resultLine {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -544,8 +806,12 @@ html:has(.stage:not([data-phase='summary'])) {
     border: 0;
     padding: 0;
   }
-  .stage[data-phase='summary'] .explanation {
+  .stage[data-phase='profile'] .explanation {
     font-size: 13px;
+  }
+  .response .chip {
+    min-height: 44px;
+    padding-inline: 14px;
   }
 }
 
@@ -572,7 +838,7 @@ html:has(.stage:not([data-phase='summary'])) {
   .option:hover {
     transform: none;
   }
-  .stage[data-phase='summary'] .resultCard {
+  .stage[data-phase='profile'] .resultCard {
     animation: fade 160ms ease-out;
   }
 }

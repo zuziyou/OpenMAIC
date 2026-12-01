@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "Generation disabled"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "Privacy",
+      "title": "What my study partner knows",
+      "about": "About you",
+      "goal": "Current goal",
+      "interest": "Interest",
+      "nickname": "Preferred name",
+      "unset": "Not provided",
+      "edit": "Edit current goal",
+      "forget": "Forget current goal",
+      "save": "Save",
+      "loadError": "Your learning profile could not be loaded.",
+      "saveError": "Your change could not be saved. Please try again."
+    },
     "title": "Settings",
     "description": "Configure application settings",
     "language": "Language",

@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "生成は無効です"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "プライバシー",
+      "title": "学習パートナーが知っていること",
+      "about": "あなたについて",
+      "goal": "現在の目標",
+      "interest": "興味のある分野",
+      "nickname": "呼び名",
+      "unset": "未入力",
+      "edit": "現在の目標を編集",
+      "forget": "現在の目標を忘れる",
+      "save": "保存",
+      "loadError": "学習プロフィールを読み込めませんでした。",
+      "saveError": "保存できませんでした。もう一度お試しください。"
+    },
     "title": "設定",
     "description": "アプリケーションの設定を行います",
     "language": "言語",

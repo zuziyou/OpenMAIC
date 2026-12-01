@@ -78,6 +78,8 @@ export interface WorkbenchShellIdentity {
   /** False shows the sign-in entry instead of a name. */
   readonly signedIn: boolean;
   readonly name?: string;
+  /** The signed-in account can manage its server-backed learning profile. */
+  readonly hasLearnerProfile?: boolean;
   /** An image URL; the initial of `name` is used without one. */
   readonly avatarUrl?: string;
   /** A second line under the name in the menu header, such as an email. */

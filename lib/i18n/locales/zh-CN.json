@@ -1287,6 +1287,20 @@
     "mediaGenerationDisabled": "生成已禁用"
   },
   "settings": {
+    "learnerPrivacy": {
+      "nav": "隐私",
+      "title": "同桌对我的了解",
+      "about": "关于你",
+      "goal": "当前目标",
+      "interest": "兴趣方向",
+      "nickname": "称呼",
+      "unset": "未填写",
+      "edit": "修改当前目标",
+      "forget": "忘掉当前目标",
+      "save": "保存",
+      "loadError": "暂时无法读取学习档案。",
+      "saveError": "保存失败，请重试。"
+    },
     "title": "设置",
     "description": "配置应用程序设置",
     "language": "语言",
