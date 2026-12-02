@@ -425,6 +425,13 @@ const SHIPPED: readonly (readonly [
     'a2ca100d84d73e30ca486df0ccff3d7ae38ad2420ff11f561c7d7daceb9b1402',
   ],
   [
+    'learner-icebreaker',
+    2,
+    'course-recommendation-and-enrollment',
+    true,
+    '83f1182d405ef18974aac64473b05bff12a182f5432017023182eae0cedbbcc4',
+  ],
+  [
     'render-jobs',
     1,
     'baseline',

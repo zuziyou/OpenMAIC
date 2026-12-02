@@ -20,13 +20,14 @@ export function isIcebreakerLearner(owner: OwnerPrincipal): boolean {
 export async function getIcebreakerState(ownerId: string): Promise<IcebreakerState> {
   const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL ?? '');
   const result = await pool.query<IcebreakerState>(
-    'SELECT completed, profiled, goal, interest_domain AS "interestDomain", nickname FROM icebreaker_profiles WHERE owner_id = $1',
+    'SELECT completed, profiled, goal, interest_domain AS "interestDomain", nickname, recommendations_pending AS "recommendationsPending" FROM icebreaker_profiles WHERE owner_id = $1',
     [ownerId],
   );
   return (
     result.rows[0] ?? {
       completed: false,
       profiled: false,
+      recommendationsPending: false,
       goal: null,
       interestDomain: null,
       nickname: null,
@@ -86,10 +87,15 @@ export async function saveIcebreakerProfile(
 ): Promise<void> {
   const { pool } = await getServerPersistenceProvider(process.env.DATABASE_URL ?? '');
   await pool.query(
-    `INSERT INTO icebreaker_profiles AS current (owner_id, completed, profiled, goal, interest_domain, nickname)
-     VALUES ($1, TRUE, TRUE, $2, $3, $4)
+    `INSERT INTO icebreaker_profiles AS current (owner_id, completed, profiled, goal, interest_domain, nickname, recommendations_pending, recommendation_session_id)
+     VALUES ($1, TRUE, TRUE, $2, $3, $4, $8, CASE WHEN $8 THEN COALESCE($9, (
+       SELECT session_id FROM icebreaker_events
+       WHERE owner_id=$1 AND entry_type='home' AND course_id IS NULL AND event_type IN ('skip','complete')
+       ORDER BY recorded_at DESC, session_id DESC LIMIT 1
+     )) END)
      ON CONFLICT (owner_id) DO UPDATE SET
-       completed = TRUE, profiled = TRUE,
+       completed = TRUE, profiled = TRUE, recommendations_pending = EXCLUDED.recommendations_pending,
+       recommendation_session_id = EXCLUDED.recommendation_session_id,
        goal = CASE WHEN $5 THEN EXCLUDED.goal ELSE current.goal END,
        interest_domain = CASE WHEN $6 THEN EXCLUDED.interest_domain ELSE current.interest_domain END,
        nickname = CASE WHEN $7 THEN EXCLUDED.nickname ELSE current.nickname END
@@ -102,6 +108,8 @@ export async function saveIcebreakerProfile(
       profile.goal !== undefined,
       profile.interestDomain !== undefined,
       profile.nickname !== undefined,
+      profile.requestRecommendations === true,
+      profile.recommendationSessionId ?? null,
     ],
   );
 }

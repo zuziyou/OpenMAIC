@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement, type ReactElement } from 'react';
 import { LearnerEntry } from '@/components/icebreaker/LearnerEntry';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
+import { AssignedCourseStart } from '@/components/icebreaker/AssignedCourseStart';
 import type { EntryQuery } from '@/lib/icebreaker/entry';
 
 const mocks = vi.hoisted(() => ({
@@ -9,7 +10,12 @@ const mocks = vi.hoisted(() => ({
   state: vi.fn(),
   course: vi.fn(),
   learner: vi.fn(),
+  enrolled: vi.fn(),
+  access: vi.fn(),
 }));
+vi.mock('@/lib/server/course-recommendations', () => ({ isLearnerEnrolled: mocks.enrolled }));
+vi.mock('@/lib/server/stage-access', () => ({ resolveStageAccess: mocks.access }));
+vi.mock('@/components/icebreaker/AssignedCourseStart', () => ({ AssignedCourseStart: () => null }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('@/lib/config/feature-flags', () => ({ isServerPersistenceConfigured: () => true }));
 vi.mock('@/lib/workbench/entry-gate', () => ({ isWorkbenchEntryEnabled: () => true }));
@@ -49,6 +55,8 @@ describe('first-visit entry routing', () => {
     mocks.resolve.mockResolvedValue(principal);
     mocks.learner.mockReturnValue(true);
     mocks.state.mockResolvedValue(fresh);
+    mocks.enrolled.mockResolvedValue(false);
+    mocks.access.mockResolvedValue({ isPublic: true, generationComplete: true });
   });
 
   it('hosts the first visit inside the home page and keeps that destination after profiling', async () => {
@@ -65,6 +73,32 @@ describe('first-visit entry routing', () => {
     mocks.resolve.mockResolvedValue(null);
     expect(await visit()).toBe(destination);
     expect(mocks.state).not.toHaveBeenCalled();
+    expect(mocks.course).not.toHaveBeenCalled();
+  });
+
+  it('resumes pending recommendations only in the home content area', async () => {
+    const pending = { ...fresh, completed: true, profiled: true, recommendationsPending: true };
+    mocks.state.mockResolvedValue(pending);
+    expect((await visit()).props.state).toEqual(pending);
+    expect((await visit({ view: 'courses' })).props.state).toBeNull();
+    expect((await visit({}, 'finance')).props.state).toBeNull();
+  });
+
+  it('checks assignment membership without enrolling during a render or prefetch', async () => {
+    mocks.state.mockResolvedValue({ ...fresh, completed: true, profiled: true });
+    expect((await visit({ assigned: '1' }, 'finance')).props.children).toMatchObject({
+      type: AssignedCourseStart,
+      props: { courseId: 'finance' },
+    });
+    expect(mocks.enrolled).toHaveBeenCalledWith(principal.ownerId, 'finance');
+    mocks.enrolled.mockResolvedValue(true);
+    expect((await visit({ assigned: '1' }, 'finance')).props.children).toBe(destination);
+    expect((await visit({}, 'finance')).props.children).toBe(destination);
+  });
+
+  it('does not reveal an unpublished assignment hook to a new learner', async () => {
+    mocks.access.mockResolvedValue({ isPublic: false, generationComplete: true });
+    await expect(visit({ assigned: '1' }, 'draft')).rejects.toThrow(/404/);
     expect(mocks.course).not.toHaveBeenCalled();
   });
 

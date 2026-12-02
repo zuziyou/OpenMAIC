@@ -46,6 +46,8 @@ export const icebreakerEventSchema = z
 export type IcebreakerEvent = z.infer<typeof icebreakerEventSchema>;
 export const icebreakerProfileSchema = z.object({
   type: z.literal('profile'),
+  requestRecommendations: z.boolean().optional(),
+  recommendationSessionId: text(128).optional(),
   goal: text(300).nullish(),
   interestDomain: text(80).nullish(),
   nickname: text(80).nullish(),
@@ -57,6 +59,7 @@ export const learnerGoalPatchSchema = icebreakerProfileSchema
   .strict();
 
 export interface IcebreakerState {
+  recommendationsPending?: boolean;
   completed: boolean;
   profiled: boolean;
   goal: string | null;

@@ -97,6 +97,11 @@ it('retries the same failed selection and refreshes after profile persistence', 
   await click('跳过这句');
   expect(router.refresh).not.toHaveBeenCalled();
   await click('跳过这句');
-  expect(records().at(-1)).toMatchObject({ type: 'profile', interestDomain: '商业金融' });
+  expect(records().at(-1)).toMatchObject({
+    type: 'profile',
+    interestDomain: '商业金融',
+    requestRecommendations: true,
+    recommendationSessionId: failedSelection.sessionId,
+  });
   expect(router.refresh).toHaveBeenCalledTimes(1);
 });

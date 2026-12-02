@@ -1,0 +1,31 @@
+.surface {
+  --foreground: #1a1d24;
+  --muted-foreground: #5c6170;
+  --secondary-foreground: #3a3f4b;
+  --border: #deddd6;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --primary: #2d4de0;
+  --primary-foreground: #fff;
+  --accent: #e8ecfc;
+  --accent-foreground: #2d4de0;
+  --ring: #2d4de0;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(24px, 4vw, 48px) max(clamp(16px, 4vw, 54px), calc((100% - 1068px) / 2)) 40px;
+  color: var(--foreground);
+  background: #f8f7f4;
+}
+
+:global(.dark) .surface {
+  --foreground: #ecedf1;
+  --muted-foreground: #a3a8b8;
+  --secondary-foreground: #c9ccd6;
+  --border: #343846;
+  --card: #1b1e29;
+  --primary: #465fd6;
+  --accent: #272e48;
+  --accent-foreground: #afc0ff;
+  --ring: #afc0ff;
+  background: #12141b;
+}

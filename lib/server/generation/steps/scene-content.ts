@@ -24,6 +24,8 @@ import { resolveVocationalActive } from '@/lib/config/feature-flags';
 import { MAX_VISION_IMAGES } from '@/lib/constants/generation';
 import { sortDocumentImagesForVision } from '@/lib/document/bundle';
 import { generatePBLV2Project } from '@/lib/pbl/v2/agents/planner';
+import { firstLessonPrompt, withFirstLessonHook } from '@/lib/icebreaker/authoring';
+import type { IcebreakerHook } from '@/lib/icebreaker/types';
 
 import {
   StepRefusal,
@@ -52,6 +54,7 @@ const MAX_CONSECUTIVE_UNRESOLVABLE_VISION_IMAGES = 3;
 
 export interface SceneContentInput {
   outline: SceneOutline;
+  openingHook?: IcebreakerHook;
   pdfImages?: PdfImage[];
   imageMapping?: ImageMapping;
   agents?: AgentInfo[];
@@ -248,7 +251,9 @@ export async function generateSceneContent(
     `Generating content: "${effectiveOutline.title}" (${effectiveOutline.type}) [model=${modelString}]`,
   );
 
-  const content = await generateContent(effectiveOutline, aiCall, {
+  const openingHook = input.openingHook;
+  const contentCall = withFirstLessonHook(aiCall, openingHook);
+  const content = await generateContent(effectiveOutline, contentCall, {
     assignedImages,
     imageMapping: visionImageMapping,
     visionEnabled: hasVision,
@@ -265,7 +270,13 @@ export async function generateSceneContent(
             generatePBLV2Project(
               plannerInput,
               languageModel,
-              callLLM,
+              openingHook
+                ? (args, ...rest) =>
+                    callLLM(
+                      { ...args, prompt: firstLessonPrompt(args.prompt, openingHook) },
+                      ...rest,
+                    )
+                : callLLM,
               { logger: log },
               thinkingConfig,
             ),

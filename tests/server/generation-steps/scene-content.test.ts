@@ -85,6 +85,40 @@ describe('scene content step', () => {
     };
   }
 
+  it('explains the authored opener in the first content call only and leaves the saved outline intact', async () => {
+    const hook = {
+      id: 'queue',
+      domain: '逻辑',
+      question: '哪一队更快？',
+      options: ['短', '长'],
+      answerIndex: 1,
+      explanation: '处理速度决定等待时间。',
+    };
+    const ordinary = { ...input(), pdfImages: undefined };
+    const first = { ...ordinary, openingHook: hook };
+    const unchanged = structuredClone(first.outline);
+    mocks.callLLM.mockResolvedValue({ text: 'ok' });
+    mocks.generateSceneContent.mockImplementation(async (_outline, aiCall) => {
+      await aiCall('Teach', 'Create this page');
+      return content;
+    });
+    const result = await generateSceneContent(first, {
+      log: testLogger(),
+      resolveVisionImages: vi.fn(),
+    });
+    expect(mocks.callLLM.mock.calls[0][0].prompt).toContain(hook.explanation);
+    expect(mocks.callLLM.mock.calls[0][0].prompt).toContain('concrete new example');
+    expect(mocks.callLLM.mock.calls[0][0].prompt).toContain(
+      'Do not repeat the icebreaker question',
+    );
+    expect(first.outline).toEqual(unchanged);
+    expect(result.effectiveOutline.description).toBe(unchanged.description);
+    expect(JSON.stringify(result)).not.toContain('Opening prediction (course content)');
+
+    await generateSceneContent(ordinary, { log: testLogger(), resolveVisionImages: vi.fn() });
+    expect(mocks.callLLM.mock.calls[1][0].prompt).toBe('Create this page');
+  });
+
   it("attaches the outline's images as resolved, dropping one that does not resolve", async () => {
     const resolveVisionImages = vi.fn(mocks.resolveVisionImagesStub);
     const result = await generateSceneContent(input(), { log: testLogger(), resolveVisionImages });
