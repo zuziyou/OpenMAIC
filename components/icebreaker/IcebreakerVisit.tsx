@@ -13,6 +13,7 @@ import type {
 } from '@/lib/icebreaker/types';
 import { IcebreakerStage } from './IcebreakerStage';
 import { LearnerProfile } from './LearnerProfile';
+import { CourseRecommendationView } from './CourseRecommendationView';
 
 function postRecord(body: IcebreakerEvent | IcebreakerProfile) {
   return fetch('/api/icebreaker', {
@@ -119,35 +120,54 @@ export function IcebreakerVisit({
     setProfile(true);
   }
 
-  const firstVisit = state
-    ? {
-        immersive: !profile,
-        content: (
-          <IcebreakerStage
-            course={course?.hook ? { name: course.name, hook: course.hook } : undefined}
-            showProfile={profile}
-            onSelect={(domain) => {
-              setInterest(domain);
-              record('select', domain);
-            }}
-            onReveal={(domain) => record('reveal', domain)}
-            onSkip={(domain) => toProfile('skip', domain)}
-            onContinue={() => toProfile('complete', course?.hook?.domain ?? interest)}
-            profile={
-              <LearnerProfile
-                initialInterest={interest}
-                saving={saving}
-                onSave={(answers) => {
-                  setSaving(true);
-                  queue.current.push(answers);
-                  void flush();
+  async function returnHome() {
+    const response = await fetch('/api/icebreaker/recommendations', { method: 'DELETE' });
+    if (!response.ok) throw new Error('Could not dismiss the course recommendations');
+    router.refresh();
+  }
+
+  const firstVisit =
+    state?.profiled && state.recommendationsPending
+      ? { immersive: false, content: <CourseRecommendationView onReturnHome={returnHome} /> }
+      : state
+        ? {
+            immersive: !profile,
+            content: (
+              <IcebreakerStage
+                course={course?.hook ? { name: course.name, hook: course.hook } : undefined}
+                showProfile={profile}
+                onSelect={(domain) => {
+                  setInterest(domain);
+                  record('select', domain);
                 }}
+                onReveal={(domain) => record('reveal', domain)}
+                onSkip={(domain) => toProfile('skip', domain)}
+                onContinue={() => toProfile('complete', course?.hook?.domain ?? interest)}
+                profile={
+                  <LearnerProfile
+                    initialInterest={interest}
+                    saving={saving}
+                    onSave={(answers) => {
+                      setSaving(true);
+                      queue.current.push(
+                        entry.entryType === 'home'
+                          ? {
+                              ...answers,
+                              requestRecommendations: true,
+                              recommendationSessionId: finished.current
+                                ? session.current?.id
+                                : undefined,
+                            }
+                          : answers,
+                      );
+                      void flush();
+                    }}
+                  />
+                }
               />
-            }
-          />
-        ),
-      }
-    : null;
+            ),
+          }
+        : null;
   return (
     <FirstVisitHomeContext.Provider value={firstVisit}>
       {children}

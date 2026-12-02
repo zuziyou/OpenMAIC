@@ -1,10 +1,16 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { GET, PATCH, POST } from '@/app/api/icebreaker/route';
+import {
+  GET as recommendations,
+  POST as start,
+  DELETE as dismiss,
+} from '@/app/api/icebreaker/recommendations/route';
 import { getServerPersistenceProvider } from '@/lib/persistence/server-provider';
 import { getOwnerScopedDocumentStore } from '@/lib/server/agent-runtime/owner-scoped-documents';
 import { configureOwnerAuthentication, OWNER_ROLES } from '@/lib/server/identity';
 import { resetOwnerAuthenticationForTests } from '@/lib/server/identity/registry';
+import { isLearnerEnrolled } from '@/lib/server/course-recommendations';
 
 const db = new PGlite();
 const account = (ownerId: string) => ({
@@ -127,6 +133,7 @@ it('edits and forgets only the authenticated learner’s goal without advancing 
       nickname: '阿远',
       completed: true,
       profiled: true,
+      recommendationsPending: false,
     });
   }
   expect((await POST(request('settings', finalProfile))).status).toBe(204);
@@ -219,4 +226,189 @@ it('loads the class-authored hook without substituting any home item for an olde
   });
   expect((await POST(request('bob', { ...event, type: 'select' }))).status).toBe(400);
   expect((await POST(request('teacher', { ...event, type: 'enter' }))).status).toBe(403);
+});
+
+it('recommends only playable published courses, separates a played hook from an interest, and enrolls only on start', async () => {
+  const store = await getOwnerScopedDocumentStore(account('teacher'));
+  for (const [id, name, firstTitle, hookId, visibility] of [
+    ['bond', '债券交易', '债券的贴现机制', 'bond-price', 'public'],
+    ['work', '项目预算实务', '读一张预算表', 'budget', 'public'],
+    ['finance', '商业金融导论', '现金流入门', 'finance', 'public'],
+    ['private', '未刊私课', '私有课第一步', 'bond-price', 'private'],
+    ['draft', '未完成草稿', '第一步', 'bond-price', 'draft'],
+    ['withdrawn', '撤回课', '第一步', 'bond-price', 'withdrawn'],
+    ['empty', '未生成场景的空壳', '', 'bond-price', 'public'],
+  ] as const) {
+    await store.saveDocument({
+      stage: {
+        id,
+        name,
+        description: name,
+        createdAt: 1,
+        updatedAt: 1,
+        icebreakerHook: {
+          id: hookId,
+          domain: '商业金融',
+          question: '请选择一个答案',
+          options: ['甲', '乙'],
+          answerIndex: 0,
+          explanation: '用实例探索。',
+        },
+      },
+      scenes: firstTitle
+        ? [2, 1].map((order) => ({
+            id: id + '-' + order,
+            stageId: id,
+            title: order === 1 ? firstTitle : '第二步',
+            type: 'quiz' as const,
+            order,
+            content: { type: 'quiz' as const, questions: [] },
+          }))
+        : [],
+    });
+    await db.query(
+      `UPDATE stage_meta SET is_public=$2,generation_complete=$3,deleted_at=CASE WHEN $4 THEN now() ELSE NULL END WHERE stage_id=$1`,
+      [id, visibility !== 'private', visibility !== 'draft', visibility === 'withdrawn'],
+    );
+  }
+  const finish = {
+    type: 'profile',
+    goal: '工作要用',
+    interestDomain: '商业金融',
+    requestRecommendations: true,
+  };
+  const see = async (user: string, query = '') =>
+    (await recommendations(request(user, undefined, query))).json();
+  const join = (user: string, courseId: string, source = 'recommendation') =>
+    start(request(user, { courseId, source }));
+  for (const [user, played] of [
+    ['played', true],
+    ['choice', false],
+  ] as const) {
+    for (const type of ['enter', 'select', ...(played ? ['reveal', 'complete'] : ['skip'])]) {
+      expect((await POST(request(user, { ...event, type, domain: '商业金融' }))).status).toBe(204);
+    }
+    await POST(request(user, finish));
+    expect(await (await GET(request(user))).json()).toMatchObject({ recommendationsPending: true });
+  }
+  expect(await see('played')).toMatchObject({
+    mode: 'matched',
+    courses: [
+      {
+        id: 'bond',
+        firstSceneId: 'bond-1',
+        sceneCount: 2,
+        enrolled: false,
+        reason: expect.stringContaining('刚才那局'),
+      },
+    ],
+  });
+  const fallback = await see('choice');
+  expect(fallback.mode).toBe('goals');
+  expect(fallback.courses.length).toBeLessThanOrEqual(2);
+  expect(fallback.courses[0]).toMatchObject({
+    id: 'work',
+    reason: expect.stringContaining('工作要用'),
+  });
+  const before = await see('choice', '?catalog=1');
+  expect(before.courses.map((c: { id: string }) => c.id).sort()).toEqual([
+    'bond',
+    'finance',
+    'work',
+  ]);
+  expect(before.courses.every((c: { enrolled: boolean }) => !c.enrolled)).toBe(true);
+  expect((await recommendations(request('teacher'))).status).toBe(403);
+  for (const id of ['private', 'draft', 'withdrawn', 'empty', 'unknown']) {
+    expect((await join('choice', id, 'course-link')).status).toBe(404);
+    expect(await isLearnerEnrolled('choice', id)).toBe(false);
+  }
+  expect(await (await GET(request('choice'))).json()).toMatchObject({
+    recommendationsPending: true,
+  });
+  expect(await (await join('played', 'bond')).json()).toEqual({
+    courseId: 'bond',
+    firstSceneId: 'bond-1',
+    newlyEnrolled: true,
+  });
+  expect(await (await join('played', 'bond')).json()).toMatchObject({ newlyEnrolled: false });
+  expect(await isLearnerEnrolled('played', 'bond')).toBe(true);
+  expect(await isLearnerEnrolled('choice', 'bond')).toBe(false);
+  expect(
+    (await see('played', '?catalog=1')).courses.find((c: { id: string }) => c.id === 'bond')
+      .enrolled,
+  ).toBe(true);
+  expect((await see('played')).courses.every((c: { enrolled: boolean }) => !c.enrolled)).toBe(true);
+  expect(
+    (await db.query("SELECT * FROM learner_course_enrollments WHERE owner_id='played'")).rows,
+  ).toHaveLength(1);
+  expect(
+    (await db.query("SELECT * FROM runtime_sessions WHERE stage_id='bond'")).rows,
+  ).toHaveLength(0);
+  expect(await (await GET(request('played'))).json()).toMatchObject({
+    recommendationsPending: false,
+  });
+  expect((await dismiss(request('choice', undefined, '', 'DELETE'))).status).toBe(204);
+  await POST(request('choice', finish));
+  expect(await (await GET(request('choice'))).json()).toMatchObject({
+    recommendationsPending: false,
+  });
+  await POST(request('returning', { type: 'profile' }));
+  expect(await (await GET(request('returning'))).json()).toMatchObject({
+    recommendationsPending: false,
+  });
+  expect(await (await join('returning', 'work', 'course-link')).json()).toMatchObject({
+    newlyEnrolled: true,
+    firstSceneId: 'work-1',
+  });
+  await POST(
+    request('course-link', { ...event, type: 'skip', entryType: 'course', courseId: 'bond' }),
+  );
+  await POST(request('course-link', { type: 'profile' }));
+  expect(await (await GET(request('course-link'))).json()).toMatchObject({
+    recommendationsPending: false,
+  });
+
+  // Concurrent keepalive delivery can put the profile ahead of the game's
+  // events. A later visit or resubmitted profile must not change the bound game.
+  await POST(request('two-tabs', { ...finish, recommendationSessionId: 'A' }));
+  expect(await (await GET(request('two-tabs'))).json()).toMatchObject({
+    recommendationsPending: true,
+  });
+  for (const [sessionId, domain] of [
+    ['A', '商业金融'],
+    ['B', '日常逻辑'],
+  ] as const)
+    for (const type of ['select', 'reveal', 'complete'])
+      await POST(request('two-tabs', { ...event, sessionId, domain, type }));
+  await POST(request('two-tabs', { ...finish, recommendationSessionId: 'B' }));
+  expect(await see('two-tabs')).toMatchObject({ mode: 'matched', courses: [{ id: 'bond' }] });
+
+  // A reloaded profile form has no current game id. Its fallback session is
+  // fixed at submit time, even if another tab finishes after that point.
+  for (const type of ['select', 'reveal', 'complete'])
+    await POST(
+      request('after-reload', { ...event, sessionId: 'before', domain: '商业金融', type }),
+    );
+  await POST(request('after-reload', finish));
+  for (const type of ['select', 'reveal', 'complete'])
+    await POST(request('after-reload', { ...event, sessionId: 'later', domain: '日常逻辑', type }));
+  expect(await see('after-reload')).toMatchObject({ mode: 'matched', courses: [{ id: 'bond' }] });
+
+  // Older authoring tools can use a different hook id. Only a specific lesson
+  // topic, never the generic finance domain, is an acceptable alternative match.
+  await db.query(
+    `UPDATE document_stages SET data=jsonb_set(data,'{icebreakerHook,id}', '"other-id"') WHERE id='bond'`,
+  );
+  await db.query(
+    `UPDATE document_scenes SET data=jsonb_set(data,'{title}', '"利率如何改变债券价格"') WHERE stage_id='bond' AND scene_order=1`,
+  );
+  await POST(request('topic', { ...event, type: 'select', domain: '商业金融' }));
+  await POST(request('topic', { ...event, type: 'reveal', domain: '商业金融' }));
+  await POST(request('topic', { ...event, type: 'complete', domain: '商业金融' }));
+  await POST(request('topic', finish));
+  expect(await see('topic')).toMatchObject({ mode: 'matched', courses: [{ id: 'bond' }] });
+  await db.query("UPDATE stage_meta SET is_public=FALSE WHERE stage_id='bond'");
+  expect(await see('topic')).toMatchObject({ mode: 'goals', courses: [{ id: 'work' }] });
+  await db.query("UPDATE stage_meta SET is_public=FALSE WHERE stage_id IN ('work','finance')");
+  expect(await see('topic')).toEqual({ mode: 'empty', courses: [] });
 });

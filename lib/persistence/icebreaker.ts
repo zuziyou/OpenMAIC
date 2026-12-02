@@ -29,6 +29,21 @@ export const ICEBREAKER_MIGRATIONS = {
           PRIMARY KEY (owner_id, session_id, event_type)
         );`,
     },
+    {
+      version: 2,
+      name: 'course-recommendation-and-enrollment',
+      up: `
+        ALTER TABLE icebreaker_profiles
+          ADD COLUMN recommendations_pending BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN recommendation_session_id TEXT;
+        CREATE TABLE learner_course_enrollments (
+          owner_id TEXT NOT NULL,
+          stage_id TEXT NOT NULL REFERENCES document_stages(id) ON DELETE CASCADE,
+          source TEXT NOT NULL,
+          joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (owner_id, stage_id)
+        );`,
+    },
   ],
 };
 

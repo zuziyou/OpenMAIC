@@ -515,6 +515,10 @@ async function executeClaimedRun(
             owner,
             {
               outline: outlines[sceneIndex]!,
+              openingHook:
+                sceneIndex === 0
+                  ? outlines.find((item) => item.icebreakerHook)?.icebreakerHook
+                  : undefined,
               ...materialImages(),
               agents: agents().agents.agents,
               languageDirective,

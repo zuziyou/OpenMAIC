@@ -102,6 +102,48 @@ function deps(store: CourseStore, extra: Record<string, unknown> = {}) {
 }
 
 describe('generation and deck tools', () => {
+  it('uses the stage opener when authoring the first page, keeping later pages and teacher edits independent', async () => {
+    const doc = document([]);
+    doc.stage.icebreakerHook = {
+      id: 'queue',
+      domain: '逻辑',
+      question: '哪一队更快？',
+      options: ['短', '长'],
+      answerIndex: 1,
+      explanation: '处理速度决定等待时间。',
+    };
+    const current = state(doc);
+    const aiCall = vi.fn(async (_system: string, _prompt: string) =>
+      JSON.stringify([
+        { id: 'q1', type: 'short_answer', question: '每个人所需的办理时间怎样影响等待？' },
+      ]),
+    );
+    const generate = find(
+      buildGenerationTools(deps(current.store, { aiCall, generateActions: vi.fn(async () => []) })),
+      'generate_scene',
+    );
+    const page = {
+      stageId: 'stage-test',
+      order: 1,
+      type: 'quiz',
+      title: '等待时间',
+      brief: '比较两项日常服务的办理速度',
+    };
+    await generate.execute('first', page as never);
+    expect(aiCall.mock.calls[0][1]).toContain(doc.stage.icebreakerHook.explanation);
+    expect(aiCall.mock.calls[0][1]).toContain('Do not repeat the icebreaker question');
+    expect(current.get()?.scenes).toHaveLength(1);
+    expect(JSON.stringify(current.get()?.scenes)).not.toContain(
+      'Opening prediction (course content)',
+    );
+    aiCall.mockClear();
+    await generate.execute('later', { ...page, order: 2 } as never);
+    expect(aiCall.mock.calls[0][1]).not.toContain(doc.stage.icebreakerHook.explanation);
+    aiCall.mockClear();
+    await generate.execute('edit', { ...page, instruction: '更换练习例子' } as never);
+    expect(aiCall.mock.calls[0][1]).not.toContain(doc.stage.icebreakerHook.explanation);
+  });
+
   it('checks the saved interactive page and feeds bounded errors back to the author', async () => {
     const current = state(document([]));
     const html = '<!doctype html><html><body><script>missing()</script></body></html>';

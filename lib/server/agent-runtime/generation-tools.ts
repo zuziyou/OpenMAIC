@@ -18,6 +18,7 @@ import { putSceneBringingCurrent } from './document-writes';
 
 import type { AppDocumentOutline } from '@/lib/document-store/persistence-types';
 import type { SceneOutline } from '@/lib/types/generation';
+import { withFirstLessonHook } from '@/lib/icebreaker/authoring';
 import type { Action } from '@/lib/types/action';
 import type { Scene } from '@/lib/types/stage';
 import { COURSE_STAGE_ID_DESCRIPTION } from './course-stage';
@@ -459,7 +460,15 @@ export function buildGenerationTools(deps: GenerationToolDeps): AgentTool<never,
       let content: Awaited<ReturnType<typeof generateSceneContent>>;
       let contentFailure: SceneContentFailureCode | undefined;
       try {
-        content = await generateSceneContent(outline, aiCallFor(sceneContentStage(params.type)), {
+        const openingHook =
+          params.order === 1 && !existing && !params.instruction
+            ? doc.stage.icebreakerHook
+            : undefined;
+        const contentCall = withFirstLessonHook(
+          aiCallFor(sceneContentStage(params.type)),
+          openingHook,
+        );
+        content = await generateSceneContent(outline, contentCall, {
           agents,
           languageDirective: doc.stage.languageDirective ?? '',
           allowProceduralSkill: true,
